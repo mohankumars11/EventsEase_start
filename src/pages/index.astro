@@ -27,8 +27,8 @@ import Duo from '../components/home/Duo.astro'
 import { SITE, STORE, HOST_FAQ } from '../data/site'
 
 const apps = [
-  { '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'SAMBRAMO', operatingSystem: 'ANDROID', applicationCategory: 'LifestyleApplication', url: STORE.customer.play, description: SITE.description },
-  { '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'SAMBRAMO Partner', operatingSystem: 'ANDROID', applicationCategory: 'BusinessApplication', url: STORE.partner.play, description: 'Requests, jobs and earnings for event professionals partnering with SAMBRAMO.' },
+  { '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'SAMBRAMO', operatingSystem: 'ANDROID', applicationCategory: 'LifestyleApplication', url: new URL(STORE.customer.smart, SITE.url).href, description: SITE.description, publisher: { '@id': `${SITE.url}/#org` } },
+  { '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'SAMBRAMO Partner', operatingSystem: 'ANDROID', applicationCategory: 'BusinessApplication', url: new URL(STORE.partner.smart, SITE.url).href, description: 'Requests, jobs and earnings for event professionals partnering with SAMBRAMO.', publisher: { '@id': `${SITE.url}/#org` } },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: HOST_FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ]
 ---

@@ -53,6 +53,17 @@ export const STORE = {
   },
 }
 
+/* The business address search engines (and later the footer) show. Only the
+   city is settled today; add the street and PIN when the Bengaluru office is
+   fixed — null fields are simply left out of the structured data. */
+export const ADDRESS = {
+  streetAddress: null as string | null,
+  addressLocality: 'Bengaluru',
+  addressRegion: 'Karnataka',
+  postalCode: null as string | null,
+  addressCountry: 'IN',
+}
+
 export const CONTACT = {
   help: app.support.email,
   grievance: app.customerGrievance.email,

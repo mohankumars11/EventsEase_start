@@ -64,6 +64,17 @@
   ],
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "sambramo.vercel.app"
+        }
+      ],
+      "destination": "https://sambramo.in/:path*",
+      "permanent": true
+    },
+    {
       "source": "/partner",
       "destination": "/partners",
       "permanent": true

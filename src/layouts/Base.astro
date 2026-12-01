@@ -5,7 +5,7 @@ import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
 import AppChooser from '../components/AppChooser.astro'
 import Interact from '../components/Interact.astro'
-import { SITE, STORE, CONTACT } from '../data/site'
+import { SITE, STORE, CONTACT, ADDRESS } from '../data/site'
 
 interface Props {
   title: string
@@ -19,19 +19,31 @@ const { title, description = SITE.description, tone = 'splash', kannada = false,
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', SITE.url).href
 /* The mark in the tab and in every share card: SAMBRAMO, always in capitals. */
 const MARK = 'SAMBRAMO'
-const fullTitle = title === SITE.name ? `${MARK} — ${SITE.tagline}` : `${title.replace(/Sambramo/g, MARK)} · ${MARK}`
+const fullTitle = title === SITE.name ? `${MARK} — Event Booking App in ${SITE.city}` : `${title.replace(/Sambramo/g, MARK)} · ${MARK}`
 const og = new URL('/og.png', SITE.url).href
 
+/* Who we are, for search engines: the name in every spelling people type,
+   the city, the contact — and no logo (Mohan's rule). Store pages join
+   sameAs only once they are listed (PUBLIC_STORES_LISTED=1): a link to a
+   store page that does not exist yet would only teach Google a 404. */
+const listed = import.meta.env.PUBLIC_STORES_LISTED === '1'
+const address = Object.fromEntries(Object.entries({ '@type': 'PostalAddress', ...ADDRESS }).filter(([, v]) => v))
 const org = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: SITE.name,
+  '@id': `${SITE.url}/#org`,
+  name: MARK,
+  alternateName: ['Sambramo', 'SAMBRAMO Event Booking App'],
   url: SITE.url,
+  description: SITE.description,
+  slogan: SITE.tagline,
   email: CONTACT.help,
-  areaServed: { '@type': 'City', name: 'Bengaluru' },
-  sameAs: [STORE.customer.play, STORE.partner.play],
+  address,
+  areaServed: { '@type': 'City', name: SITE.city },
+  contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', email: CONTACT.help, areaServed: 'IN' }],
+  ...(listed ? { sameAs: [STORE.customer.play, STORE.partner.play] } : {}),
 }
-const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url }
+const site = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE.url}/#website`, name: MARK, alternateName: ['Sambramo', 'sambramo.in'], url: SITE.url, inLanguage: 'en-IN', publisher: { '@id': `${SITE.url}/#org` } }
 /* Kannada glyphs for the one word the site sets in Kannada, subset to just those letters. */
 const kn = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@700;800&display=swap&text=' + encodeURIComponent('ಸಂಭ್ರಮ')
 ---

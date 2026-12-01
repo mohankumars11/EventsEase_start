@@ -29,7 +29,10 @@ const MENU = [
 ---
 <header class="site-head" data-tone={tone} data-head>
   <div class="wrap head-row">
-    <a href="/" class="brand" aria-label="Sambramo — home"><SiteName size="21px" /></a>
+    <a href="/" class="brand" aria-label="Sambramo, the event booking app — home">
+      <SiteName size="21px" />
+      <span class="brand-tag" aria-hidden="true"><span>Event</span><i></i><span>Booking</span><i></i><span>App</span></span>
+    </a>
     <nav class="nav" aria-label="Main">
       {NAV.map(n => <a href={n.href} aria-current={here.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>)}
     </nav>
@@ -60,7 +63,13 @@ const MENU = [
   .site-head { position: sticky; top: 0; z-index: 60; height: 68px; display: flex; align-items: center; transition: background-color .3s, box-shadow .3s, color .3s; color: var(--ink); background: #fff; box-shadow: 0 1px 0 var(--line); }
   .site-head[data-tone='splash']:not(.is-stuck) { background: transparent; box-shadow: none; color: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .head-row { display: flex; align-items: center; gap: 24px; }
-  .brand { display: inline-flex; padding: 6px 0; color: var(--am); }
+  /* The name, and under it the line that says what it is — the line spans the
+     name edge to edge (its own width is 0, so only the name sets the width). */
+  .brand { display: inline-grid; gap: 4px; padding: 4px 0; color: var(--am); line-height: 1; }
+  .brand-tag { display: flex; align-items: center; justify-content: space-between; width: 0; min-width: 100%; font-size: 9px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; white-space: nowrap; color: var(--ink-3); }
+  .brand-tag span:last-child { margin-right: -.15em; }
+  .brand-tag i { width: 4px; height: 4px; flex: none; border-radius: 50%; background: linear-gradient(135deg, var(--hl-1), var(--hl-2)); }
+  .site-head[data-tone='splash']:not(.is-stuck) .brand-tag { color: rgba(255, 255, 255, .82); text-shadow: none; }
   .site-head[data-tone='splash']:not(.is-stuck) .brand { color: #fff; text-shadow: 0 0 1px rgba(255, 255, 255, .9), 0 5px 24px rgba(255, 255, 255, .08); }
   .nav { display: flex; gap: 4px; margin-inline: auto; }
   .nav a { padding: 9px 12px; border-radius: 12px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; opacity: .86; transition: background-color .2s, opacity .2s; }
