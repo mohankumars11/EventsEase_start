@@ -1,0 +1,163 @@
+---
+/**
+ * The site's three space-savers, wired once for every page (global.css has
+ * their looks):
+ *
+ *   [data-rail]   a row you swipe, drag or step through with RailNav's
+ *                 arrows; its count and progress bar follow the scroll.
+ *   [data-tabs]   a .seg switch ([data-tab] buttons) that shows one
+ *                 [data-pane] at a time. Without script every pane shows.
+ *   details[data-fold-phone]
+ *                 open on a laptop (its summary is just a heading there),
+ *                 a dropdown on a phone.
+ *   [data-fold-all] a button that opens or closes every dropdown in the
+ *                 nearest [data-folds].
+ */
+---
+<script>
+  const ready = (fn: () => void) => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn())
+
+  ready(() => {
+    /* ── Rails ─────────────────────────────────────────────────────── */
+    const refreshers: (() => void)[] = []
+    document.querySelectorAll<HTMLElement>('[data-rail]').forEach(root => {
+      const track = root.querySelector<HTMLElement>('[data-rail-track]')
+      if (!track) return
+      const prev = root.querySelector<HTMLButtonElement>('[data-rail-prev]')
+      const next = root.querySelector<HTMLButtonElement>('[data-rail-next]')
+      const bar = root.querySelector<HTMLElement>('.rail-bar i')
+      const count = root.querySelector<HTMLElement>('[data-rail-count]')
+      const items = () => [...track.children].filter(e => (e as HTMLElement).offsetParent !== null) as HTMLElement[]
+      const step = () => {
+        const its = items()
+        if (its.length < 2) return track.clientWidth
+        const w = its[1].offsetLeft - its[0].offsetLeft
+        return Math.max(w, Math.floor(track.clientWidth / w) * w)
+      }
+      let raf = 0
+      const update = () => {
+        raf = 0
+        const max = track.scrollWidth - track.clientWidth
+        root.toggleAttribute('data-rail-static', max <= 2)
+        if (prev) prev.disabled = track.scrollLeft <= 2
+        if (next) next.disabled = track.scrollLeft >= max - 2
+        if (bar && track.scrollWidth) {
+          const vis = Math.min(1, track.clientWidth / track.scrollWidth)
+          bar.style.setProperty('--w', `${vis * 100}%`)
+          bar.style.setProperty('--x', `${max > 0 ? (track.scrollLeft / max) * ((1 - vis) / vis) * 100 : 0}%`)
+        }
+        if (count) {
+          const its = items(), box = track.getBoundingClientRect()
+          const seen = its.map((e, i) => { const r = e.getBoundingClientRect(); return r.right > box.left + 12 && r.left < box.right - 12 ? i : -1 }).filter(i => i >= 0)
+          if (seen.length) count.textContent = seen.length > 1 ? `${seen[0] + 1}–${seen[seen.length - 1] + 1} of ${its.length}` : `${seen[0] + 1} of ${its.length}`
+        }
+      }
+      const later = () => { if (!raf) raf = requestAnimationFrame(update) }
+      prev?.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }))
+      next?.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }))
+      track.addEventListener('scroll', later, { passive: true })
+      new ResizeObserver(later).observe(track)
+      refreshers.push(later)
+
+      /* A mouse can drag the row like a finger; the click that ends a drag is swallowed. */
+      let down = false, moved = false, sx = 0, sl = 0, blockUntil = 0
+      track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; down = true; moved = false; sx = e.clientX; sl = track.scrollLeft })
+      addEventListener('pointermove', e => {
+        if (!down) return
+        const dx = e.clientX - sx
+        if (!moved && Math.abs(dx) > 6) { moved = true; track.classList.add('dragging') }
+        if (moved) track.scrollLeft = sl - dx
+      })
+      addEventListener('pointerup', () => { if (!down) return; down = false; if (moved) { blockUntil = Date.now() + 120; track.classList.remove('dragging') } })
+      track.addEventListener('click', e => { if (Date.now() < blockUntil) { e.preventDefault(); e.stopPropagation() } }, true)
+      track.addEventListener('dragstart', e => e.preventDefault())
+      update()
+    })
+    const refreshRails = () => refreshers.forEach(f => f())
+
+    /* ── Tabs ──────────────────────────────────────────────────────── */
+    let uid = 0
+    const phoneTabs = matchMedia('(max-width: 720px)')
+    document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(root => {
+      const mine = <T extends Element>(sel: string) => [...root.querySelectorAll<T & HTMLElement>(sel)].filter(e => e.closest('[data-tabs]') === root)
+      const tabs = mine<HTMLButtonElement>('[data-tab]') as HTMLButtonElement[]
+      const panes = mine<HTMLElement>('[data-pane]')
+      if (!tabs.length || !panes.length) return
+      const base = root.id || `tabs-${++uid}`
+      tabs.forEach(t => {
+        const p = panes.find(x => x.dataset.pane === t.dataset.tab)
+        if (p) { p.id ||= `${base}-${t.dataset.tab}`; p.setAttribute('role', 'tabpanel'); t.setAttribute('aria-controls', p.id) }
+        t.setAttribute('role', 'tab'); t.type = 'button'
+        t.parentElement?.setAttribute('role', 'tablist')
+      })
+      const show = (id: string, focus = false) => {
+        tabs.forEach(t => { const on = t.dataset.tab === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus() })
+        panes.forEach(p => { p.hidden = p.dataset.pane !== id })
+        const t = tabs.find(x => x.dataset.tab === id), bar = t?.parentElement
+        if (t && bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: t.offsetLeft - (bar.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' })
+        root.dispatchEvent(new CustomEvent('tabchange', { detail: id }))
+        requestAnimationFrame(refreshRails)
+      }
+      let current = (tabs.find(t => t.getAttribute('aria-selected') === 'true') ?? tabs[0]).dataset.tab!
+      root.addEventListener('tabchange', e => { current = (e as CustomEvent).detail })
+      if (root.dataset.tabs === 'phone') {
+        /* A switch only where space is short: on a laptop every pane shows. */
+        const fitTabs = () => {
+          if (phoneTabs.matches) { root.dataset.tabsReady = ''; show(current) }
+          else { delete root.dataset.tabsReady; panes.forEach(p => { p.hidden = false }) }
+        }
+        fitTabs(); phoneTabs.addEventListener('change', fitTabs)
+      } else {
+        root.dataset.tabsReady = ''
+        show(current)
+      }
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => show(t.dataset.tab!))
+        t.addEventListener('keydown', e => {
+          const k = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null
+          if (k === null) return
+          e.preventDefault(); show(tabs[(k + tabs.length) % tabs.length].dataset.tab!, true)
+        })
+      })
+    })
+
+    /* A link or button that flips its pair to another pane, then brings it into view. */
+    document.addEventListener('click', e => {
+      const go = (e.target as Element).closest<HTMLElement>('[data-tab-go]')
+      if (!go?.dataset.tabGo) return
+      const root = go.closest<HTMLElement>('[data-tabs]')
+      const tab = root?.querySelector<HTMLButtonElement>(`[data-tab="${go.dataset.tabGo}"]`)
+      if (!root || !tab) return
+      e.preventDefault(); tab.click()
+      root.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+    /* A #link to something inside a closed pane opens that pane first. */
+    const reveal = () => {
+      const id = decodeURIComponent(location.hash.slice(1))
+      const el = id && document.getElementById(id)
+      const pane = el && (el.closest<HTMLElement>('[data-pane][hidden]') ?? (el.matches('[data-pane][hidden]') ? el : null))
+      if (!pane) return
+      const root = pane.closest<HTMLElement>('[data-tabs]')
+      root?.querySelector<HTMLButtonElement>(`[data-tab="${pane.dataset.pane}"]`)?.click()
+      requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }))
+    }
+    reveal(); addEventListener('hashchange', reveal)
+
+    /* ── Dropdowns that are only dropdowns on a phone ──────────────── */
+    const phone = matchMedia('(max-width: 720px)')
+    const folds = [...document.querySelectorAll<HTMLDetailsElement>('details[data-fold-phone]')]
+    const fit = () => folds.forEach(d => { d.open = !phone.matches })
+    fit(); phone.addEventListener('change', fit)
+    folds.forEach(d => d.querySelector('summary')?.addEventListener('click', e => { if (!phone.matches) e.preventDefault() }))
+
+    /* ── Open all / close all ──────────────────────────────────────── */
+    document.querySelectorAll<HTMLButtonElement>('[data-fold-all]').forEach(b => {
+      const scope = b.closest('[data-folds]') ?? document
+      const all = () => [...scope.querySelectorAll<HTMLDetailsElement>('details')]
+      const paint = () => { const open = all().every(d => d.open); b.setAttribute('aria-pressed', String(open)); b.querySelector('[data-fold-all-t]')!.textContent = open ? 'Close all' : 'Open all' }
+      b.addEventListener('click', () => { const open = !all().every(d => d.open); all().forEach(d => { d.open = open }); paint() })
+      all().forEach(d => d.addEventListener('toggle', paint))
+      paint()
+    })
+  })
+</script>

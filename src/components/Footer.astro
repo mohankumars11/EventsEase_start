@@ -26,14 +26,18 @@ const e = app.entity
         <a href="/" aria-label="Sambramo — home" class="foot-wm"><SiteName size="24px" /></a>
         <p class="foot-tag">{SITE.tagline}</p>
         <p class="foot-line">Live in {SITE.city}. Booking, chat, payment and tracking happen in the app.</p>
-        <div class="foot-stores">
-          <StoreButton who="customer" label="For hosts" />
-          <StoreButton who="partner" label="For masters & vendors" />
+        <div class="foot-stores" data-tabs="phone">
+          <div class="seg fit st-seg" aria-label="Which app">
+            <button type="button" data-tab="customer" aria-selected="true">For hosts</button>
+            <button type="button" data-tab="partner" aria-selected="false">For masters &amp; vendors</button>
+          </div>
+          <div data-pane="customer"><StoreButton who="customer" label="For hosts" /></div>
+          <div data-pane="partner"><StoreButton who="partner" label="For masters & vendors" /></div>
         </div>
       </div>
       <div class="foot-cols">
-        <div>
-          <h3>Sambramo</h3>
+        <details class="fd" data-fold-phone open>
+          <summary><h3>Sambramo</h3><span class="fold-x" aria-hidden="true"></span></summary>
           <ul>
             <li><a href="/how-it-works">How it works</a></li>
             <li><a href="/celebrations">All celebrations</a></li>
@@ -47,40 +51,44 @@ const e = app.entity
             <li><a href="/download">Download the apps</a></li>
             <li><a href="/help">Help &amp; contact</a></li>
           </ul>
-        </div>
-        <div>
-          <h3>Partners</h3>
+        </details>
+        <details class="fd" data-fold-phone open>
+          <summary><h3>Partners &amp; policies</h3><span class="fold-x" aria-hidden="true"></span></summary>
           <ul>
             <li><a href="/partners">Partner with Sambramo</a></li>
             <li><a href="/partners#how">How jobs work</a></li>
             <li><a href="/partners#join">How to join</a></li>
             <li><a href="/legal/partner-agreement">Partner agreement</a></li>
           </ul>
-          <h3 class="mt">Policies</h3>
+          <h4 class="sub">Policies</h4>
           <ul>
             {LEGAL_LINKS.filter(l => !l.href.endsWith('partner-agreement')).map(l => <li><a href={l.href}>{l.label}</a></li>)}
           </ul>
-        </div>
-        <div class="foot-cats">
-          <h3>Celebrations</h3>
-          <ul>
-            {CATEGORIES.map(c => <li><a href={`/celebrations/${c.id}`}>{c.short}</a></li>)}
-          </ul>
-        </div>
+        </details>
       </div>
     </div>
 
-    <section class="foot-services" aria-labelledby="foot-services-title">
-      <h3 id="foot-services-title">Services we offer <span>{app.counts.services}, each bookable on its own</span></h3>
-      <div class="svc-cols">
+    <details class="fd foot-cats" data-fold-phone open>
+      <summary><h3>Celebrations</h3><span class="fold-n">{CATEGORIES.length}</span><span class="fold-x" aria-hidden="true"></span></summary>
+      <ul class="chips">
+        {CATEGORIES.map(c => <li><a href={`/celebrations/${c.id}`}>{c.short}</a></li>)}
+      </ul>
+    </details>
+
+    <details class="fd foot-services" data-fold-phone open>
+      <summary><h3 id="foot-services-title">Services we offer <span>{app.counts.services}, each bookable on its own</span></h3><span class="fold-x" aria-hidden="true"></span></summary>
+      <div class="svc-tabs" data-tabs>
+        <div class="seg fit svc-seg" aria-label="Service families">
+          {GROUPS.map((g, i) => <button type="button" data-tab={g.id} title={g.label} aria-selected={i === 0 ? 'true' : 'false'}>{g.chip}<span class="seg-n">{g.services.length}</span></button>)}
+        </div>
         {GROUPS.map(g => (
-          <div>
+          <div class="svc-pane" data-pane={g.id}>
             <h4>{g.label}</h4>
             <ul>{g.services.map(s => <li><a href={`/services/${s.slug}`}>{s.label}</a></li>)}</ul>
           </div>
         ))}
       </div>
-    </section>
+    </details>
 
     <div class="foot-legal">
       <div class="contact">
@@ -100,47 +108,77 @@ const e = app.entity
 </footer>
 
 <style>
-  .foot :global(.f-pay) { margin-top: 14px; color: var(--ink-2); }
-  .foot { position: relative; padding-bottom: 40px; background: #fff; overflow: clip; }
+  .foot :global(.f-pay) { margin-top: 10px; color: var(--ink-2); }
+  .foot { position: relative; padding-bottom: 32px; background: #fff; overflow: clip; }
   /* The close of every page is the app's first screen: the splash's flat
      #5B21A8, white type, its rings and its highlighter — so a visit opens
      and ends on the same ground. */
-  .signoff { position: relative; padding: clamp(72px, 10vw, 136px) 0; margin-bottom: clamp(40px, 5vw, 64px); overflow: hidden; text-align: center; background: var(--splash); color: #fff; }
+  .signoff { position: relative; padding: clamp(44px, 6.4vw, 92px) 0; margin-bottom: clamp(28px, 4vw, 48px); overflow: hidden; text-align: center; background: var(--splash); color: #fff; }
   .so-rings { left: 50%; top: 50%; width: min(1100px, 180vw); aspect-ratio: 1; translate: -50% -50%; --rc: rgba(196, 167, 255, .45); }
-  .so { position: relative; display: grid; gap: 8px; justify-items: center; }
-  .so-1 { font-size: clamp(36px, 7.2vw, 96px); color: #fff; }
-  .so-2 { margin-top: 14px; font-size: clamp(18px, 2.4vw, 28px); font-weight: 500; letter-spacing: -0.005em; color: rgba(255, 255, 255, .94); }
+  .so { position: relative; display: grid; gap: 6px; justify-items: center; }
+  .so-1 { font-size: clamp(36px, 6.4vw, 84px); color: #fff; }
+  .so-2 { margin-top: 10px; font-size: clamp(18px, 2.2vw, 26px); font-weight: 500; letter-spacing: -0.005em; color: rgba(255, 255, 255, .94); }
   .so-hl { padding: 0 .28em; border-radius: .35em; color: #1A0838; font-weight: 800; background: linear-gradient(100deg, var(--hl-1), var(--hl-2)); }
-  .foot-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr); gap: clamp(32px, 5vw, 72px); }
+  .foot-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(28px, 4vw, 56px); }
   .foot-wm { color: var(--am); display: inline-flex; }
-  .foot-tag { margin-top: 14px; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
-  .foot-line { margin-top: 8px; color: var(--ink-2); max-width: 38ch; }
-  .foot-stores { display: grid; gap: 16px; margin-top: 22px; }
+  .foot-tag { margin-top: 12px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+  .foot-line { margin-top: 6px; color: var(--ink-2); max-width: 38ch; font-size: 15px; }
+  .foot-stores { display: grid; gap: 12px; margin-top: 18px; }
   .foot-stores :global(.sp-label) { color: var(--ink-3); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
-  .foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
-  .foot h3 { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 14px; }
-  .foot h3.mt { margin-top: 28px; }
-  .foot ul { display: grid; gap: 9px; }
-  .foot li a { font-size: 15px; font-weight: 600; color: var(--ink-2); transition: color .2s; }
+  .foot-cols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; }
+  .foot-cols > .fd:first-child ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  /* A column is a <details>: a plain heading on a laptop, a dropdown on a phone. */
+  .fd > summary { display: flex; align-items: center; gap: 10px; list-style: none; cursor: default; margin-bottom: 12px; }
+  .fd > summary::-webkit-details-marker { display: none; }
+  .fd > summary .fold-x, .fd > summary .fold-n { display: none; }
+  .foot h3 { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  .foot h4.sub { margin: 18px 0 10px; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  .foot ul { display: grid; gap: 8px; }
+  .foot li a { font-size: 14.5px; font-weight: 600; color: var(--ink-2); transition: color .2s; }
   .foot li a:hover { color: var(--am); }
-  .foot-services { margin-top: clamp(48px, 6vw, 72px); padding-top: 36px; border-top: 1px solid var(--line); }
+  .foot-cats { margin-top: clamp(28px, 4vw, 40px); padding-top: 24px; border-top: 1px solid var(--line); }
+  .foot .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips li a, .svc-pane li a { display: inline-flex; padding: 8px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; color: var(--am-ink); background: var(--am-50); box-shadow: inset 0 0 0 1px var(--am-200); transition: background-color .2s, color .2s; }
+  .chips li a:hover, .svc-pane li a:hover { color: #fff; background: var(--splash); }
+  .st-seg { background: var(--am-50); }
+  .foot-services { margin-top: clamp(28px, 4vw, 44px); padding-top: 24px; border-top: 1px solid var(--line); }
   .foot-services h3 span { text-transform: none; letter-spacing: 0; font-weight: 700; color: var(--ink-3); margin-left: 8px; font-size: 13.5px; }
-  .svc-cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px 24px; }
-  .svc-cols h4 { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 10px; }
-  .svc-cols ul { gap: 7px; }
-  .svc-cols li a { font-size: 14.5px; }
-  .foot-legal { margin-top: 48px; padding: 28px 0 0; border-top: 1px solid var(--line); display: grid; gap: 14px; }
-  .foot-legal p { font-size: 13px; line-height: 1.65; color: var(--ink-3); max-width: 110ch; }
+  .svc-tabs { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 28px; align-items: start; }
+  .svc-seg { flex-wrap: wrap; width: auto; max-width: 560px; }
+  .svc-seg button { min-height: 38px; padding: 0 12px; font-size: 14px; }
+  .svc-pane h4 { font-size: 14.5px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+  .svc-pane ul { display: flex; flex-wrap: wrap; gap: 8px; }
+  .foot-legal { margin-top: clamp(28px, 4vw, 40px); padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+  .foot-legal p { font-size: 13px; line-height: 1.6; color: var(--ink-3); max-width: 120ch; }
   .contact { display: flex; flex-wrap: wrap; gap: 10px 24px; }
   .contact a { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; color: var(--ink-2); }
   .contact a:hover { color: var(--am); }
   .copy a { text-decoration: underline; text-underline-offset: 2px; }
-  @media (max-width: 1080px) { .svc-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 900px) { .foot-top { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 640px) {
-    .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .foot-cats { grid-column: 1 / -1; }
-    .foot-cats ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
-    .svc-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 1000px) { .foot-top { grid-template-columns: minmax(0, 1fr); } .svc-tabs { grid-template-columns: minmax(0, 1fr); } .svc-seg { max-width: none; } }
+  /* Phone: every column is a dropdown, so the footer is a few rows tall
+     until you open the one you came for. */
+  @media (max-width: 720px) {
+    .foot-brand { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .foot-tag { font-size: 18px; }
+    .foot-stores { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .foot-cols { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line); }
+    .fd { border-bottom: 1px solid var(--line); }
+    .fd > summary { margin: 0; min-height: 56px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .fd > summary .fold-x, .fd > summary .fold-n { display: block; }
+    .fd > summary .fold-n { margin-left: auto; } .fd > summary .fold-n + .fold-x { margin-left: 0; }
+    .fd > summary h3 { font-size: 13.5px; color: var(--ink); }
+    .fd[open] > summary { margin-bottom: 4px; }
+    .fd > ul:last-child, .fd > .svc-tabs { padding-bottom: 18px; }
+    .fd ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+    .foot-services, .foot-cats { margin-top: 0; padding-top: 0; border-top: 0; }
+    .fd .chips { display: flex; }
+    .foot-stores { gap: 12px; } .st-seg { width: 100%; } .st-seg button { flex: 1; padding: 0 8px; font-size: 13.5px; }
+    .foot-stores :global(.sp-label) { display: none; }
+    .foot-services h3 span { display: none; }
+    .svc-pane ul { display: flex; }
+    .svc-seg { flex-wrap: nowrap; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); border-radius: 0; background: transparent; box-shadow: none; }
+    .svc-seg button { background: var(--am-50); box-shadow: inset 0 0 0 1px var(--am-200); }
+    .svc-seg button[aria-selected='true'] { background: var(--splash); }
+    .foot-legal { margin-top: 20px; padding-top: 0; border-top: 0; }
   }
 </style>

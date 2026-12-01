@@ -4,6 +4,7 @@ import PageHero from '../components/PageHero.astro'
 import Icon from '../components/Icon.astro'
 import Name from '../components/home/Name.astro'
 import DownloadBand from '../components/DownloadBand.astro'
+import RailNav from '../components/RailNav.astro'
 import { SITE, COUNTS } from '../data/site'
 /* What Sambramo holds itself to — each one is a rule already built into the app. */
 const PRINCIPLES = [
@@ -25,20 +26,24 @@ const PRINCIPLES = [
         <p class="eyebrow">What we hold ourselves to</p>
         <h2 id="pr-title" class="h2">Six promises,<br /><span class="hl">already written into the app.</span></h2>
       </div>
-      <ul class="pr">
-        {PRINCIPLES.map(([ic, t, d]) => <li class="card reveal"><span class="disc"><Icon name={ic} /></span><h3 class="h4">{t}</h3><p>{d}</p></li>)}
+      <div class="rail pr-rail" data-rail>
+      <ul class="pr rail-track" data-rail-track>
+        {PRINCIPLES.map(([ic, t, d]) => <li class="card"><span class="disc"><Icon name={ic} /></span><h3 class="h4">{t}</h3><p>{d}</p></li>)}
       </ul>
+      <RailNav label="promise" />
+      </div>
     </div>
   </section>
   <DownloadBand />
 </Base>
 <style>
-  .pr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .pr li { padding: 24px; }
+  /* Laptop: the six in a 3 × 2 grid. Phone: one row you swipe. */
+  .pr.rail-track { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; gap: 16px; overflow: visible; padding: 0; margin: 0; }
+  .pr li { height: 100%; padding: 24px; }
   .pr .disc { background: var(--am-50); color: var(--am); }
   .pr li:nth-child(3n + 2) .disc { background: var(--ok-tint); color: var(--ok-ink); }
   .pr li:nth-child(3n) .disc { background: var(--rose-tint); color: var(--rose); }
   .pr .h4 { margin-top: 16px; font-size: 19px; } .pr p { margin-top: 6px; color: var(--ink-2); font-size: 15.5px; }
-  @media (max-width: 960px) { .pr { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 620px) { .pr { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 960px) { .pr.rail-track { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .pr.rail-track { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 80%; gap: 12px; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter) 16px; } .pr li { padding: 20px; } }
 </style>

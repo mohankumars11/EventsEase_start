@@ -13,6 +13,7 @@ import StoreButton from '../../components/StoreButton.astro'
 import BookNow from '../../components/BookNow.astro'
 import DownloadBand from '../../components/DownloadBand.astro'
 import PaySecure from '../../components/PaySecure.astro'
+import RailNav from '../../components/RailNav.astro'
 import { SERVICES, GROUPS, CATEGORIES, occasionsFor, artSrc, serviceArt, type Service } from '../../lib/data'
 import { SITE } from '../../data/site'
 
@@ -45,9 +46,10 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Service', name: s.labe
           <h2 id="asks-title" class="h2">A few questions,<br /><span class="hl">one at a time.</span></h2>
           <p class="lede">These are the questions for {s.label.toLowerCase()} at a {s.at.name.toLowerCase()} — the app changes them with the occasion. Your answers are what masters price, so the price you get back is for exactly what you asked.</p>
         </div>
-        <ol class="qs">
+        <div class="rail qs-rail" data-rail>
+        <ol class="qs rail-track" data-rail-track>
           {s.asks.map((q, i) => (
-            <li class="q card reveal">
+            <li class="q card">
               <p class="q-n num">{String(i + 1).padStart(2, '0')}</p>
               <h3 class="h4">{q.q}</h3>
               {q.sub && <p class="q-sub">{q.sub}</p>}
@@ -61,6 +63,8 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Service', name: s.labe
             </li>
           ))}
         </ol>
+        <RailNav label="question" />
+        </div>
       </div>
     </section>
   )}
@@ -73,7 +77,8 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Service', name: s.labe
           <h2 id="lv-title" class="h2">Essential, Signature, VIP —<br /><span class="hl">the same with every master.</span></h2>
           <p class="lede">A level is judged on real hours and what is included, not on what a master calls their package. So two “Signature” offers really are comparable.</p>
         </div>
-        <div class="lv-grid">
+        <div class="rail lv-rail" data-rail>
+        <div class="lv-grid rail-track" data-rail-track>
           {LV.map(([k, name], i) => (
             <article class:list={['lv', 'card', `lv-${i}`]}>
               <p class="lv-k">{name}</p>
@@ -82,6 +87,8 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Service', name: s.labe
             </article>
           ))}
         </div>
+        <RailNav label="level" />
+        </div>
       </div>
     </section>
   )}
@@ -89,12 +96,15 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Service', name: s.labe
   <section class="section-tight flow" aria-labelledby="flow-title">
     <div class="wrap">
       <h2 id="flow-title" class="h3">How booking {s.label.toLowerCase()} works</h2>
-      <ol class="steps">
+      <div class="rail st-rail" data-rail>
+      <ol class="steps rail-track" data-rail-track>
         <li><span class="disc"><Icon name="PenLine" /></span><b>Tell us once</b><small>Date, place, guests, and your answers above.</small></li>
         <li><span class="disc"><Icon name="Radar" /></span><b>Masters reply live</b><small>Only those who can do your date and area, each before a reply-by time.</small></li>
         <li><span class="disc"><Icon name="ShieldCheck" /></span><b>Accept, then pay</b><small>You pay Sambramo after a master accepts. We hold it.</small></li>
         <li><span class="disc"><Icon name="Navigation" /></span><b>On the day</b><small>Follow them arriving on the map. Done → they are paid.</small></li>
       </ol>
+      <RailNav label="step" />
+      </div>
       <div class="svc-pay"><PaySecure /></div>
     </div>
   </section>
@@ -131,18 +141,23 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Service', name: s.labe
     <section class="section-tight rel" aria-labelledby="rel-title">
       <div class="wrap">
         <h2 id="rel-title" class="h3">More in {group.label.toLowerCase()}</h2>
-        <ul class="rel-grid">
+        <div class="rail rel-rail" data-rail>
+        <ul class="rel-grid rail-track" data-rail-track>
           {related.map(r => <li><a class="card card-lift rel-c" href={`/services/${r.slug}`}><img src={artSrc(serviceArt(r.id))} alt="" width="72" height="72" loading="lazy" /><span><b>{r.label}</b><small>{r.why}</small></span></a></li>)}
         </ul>
+        <RailNav label="service" />
+        </div>
       </div>
     </section>
   )}
   <DownloadBand title={`Book ${s.label.toLowerCase()} in the Sambramo app.`} />
 </Base>
 <style>
-  .svc-pay { margin-top: 28px; }
+  .svc-pay { margin-top: 20px; }
   .asks { background: linear-gradient(180deg, #fff, var(--am-50) 50%, #fff); }
-  .qs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  /* The questions, one card at a time — as the app asks them. */
+  .qs-rail { --rail-col: calc((100% - 16px) / 2); --rail-gap: 16px; }
+  .qs > li, .lv-grid > *, .steps > li, .rel-grid > li { height: 100%; }
   .q { padding: 22px; }
   .q-n { font-size: 13px; font-weight: 800; color: var(--am); letter-spacing: .08em; }
   .q .h4 { margin-top: 4px; font-size: 19px; }
@@ -154,26 +169,31 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Service', name: s.labe
   .q-step span { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--am-100); color: var(--am-ink); }
   .q-step b { margin-left: auto; font-size: 22px; font-weight: 800; } .q-step em { margin-right: auto; font-style: normal; font-weight: 700; color: var(--ink-2); }
   .q-free { display: flex; gap: 8px; align-items: center; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--am-50); color: var(--am-ink); font-weight: 700; font-size: 14.5px; }
-  .lv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .lv-rail { --rail-col: calc((100% - 2 * 16px) / 3); --rail-gap: 16px; }
   .lv { padding: 26px; }
   .lv-k { display: inline-block; padding: 5px 11px; border-radius: 9px; font-size: 13px; font-weight: 800; background: var(--am-100); color: var(--am-ink); }
   .lv-1 { box-shadow: 0 0 0 2px var(--am-300), var(--lift); } .lv-1 .lv-k { background: var(--am); color: #fff; }
   .lv-2 .lv-k { background: linear-gradient(100deg, var(--hl-1), var(--hl-2)); color: #1A0838; }
   .lv .h3 { margin-top: 14px; } .lv p:last-child { margin-top: 6px; color: var(--ink-2); }
-  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+  .st-rail { --rail-col: calc((100% - 3 * 14px) / 4); --rail-gap: 14px; margin-top: 16px; }
   .steps li { display: grid; gap: 6px; align-content: start; padding: 20px; border-radius: var(--r); box-shadow: var(--hair); }
   .steps .disc { background: var(--am-50); color: var(--am); margin-bottom: 6px; }
   .steps b { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; } .steps small { font-size: 14.5px; color: var(--ink-2); line-height: 1.5; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  @media (max-width: 720px) {
+    .chips { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding: 0 var(--gutter) 4px; -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
+    .chips::-webkit-scrollbar { display: none; }
+    .chips a { white-space: nowrap; padding: 9px 14px; font-size: 14px; }
+  }
   .chips a { display: inline-block; padding: 10px 16px; border-radius: 13px; background: var(--tone); font-weight: 800; font-size: 14.5px; color: #2E1A4F; }
   .pm { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: clamp(20px, 3vw, 32px); background: radial-gradient(100% 120% at 100% 0%, #F4EDFF, #fff 60%); box-shadow: 0 0 0 1px var(--am-200); }
   .pm img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px #fff, 0 12px 24px -14px rgba(43, 14, 102, .6); }
   .pm .h3 { margin-top: 8px; } .pm .muted { margin-top: 6px; }
   .pm-cta { display: grid; gap: 6px; justify-items: center; }
-  .rel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+  .rel-rail { --rail-col: calc((100% - 2 * 12px) / 3); --rail-gap: 12px; margin-top: 16px; }
   .rel-c { display: flex; gap: 12px; align-items: center; padding: 14px; height: 100%; }
   .rel-c img { width: 64px; height: 64px; object-fit: contain; flex: none; }
   .rel-c b { display: block; font-size: 16px; font-weight: 800; } .rel-c small { font-size: 13.5px; color: var(--ink-2); }
-  @media (max-width: 900px) { .qs { grid-template-columns: minmax(0, 1fr); } .lv-grid, .rel-grid { grid-template-columns: minmax(0, 1fr); } .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pm { grid-template-columns: minmax(0, 1fr); } .pm-cta { justify-items: start; } }
-  @media (max-width: 480px) { .steps { grid-template-columns: minmax(0, 1fr); } .q-tiles { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 900px) { .qs-rail { --rail-col: 86%; } .lv-rail, .rel-rail { --rail-col: 80%; } .st-rail { --rail-col: calc((100% - 14px) / 2); } .pm { grid-template-columns: minmax(0, 1fr); } .pm-cta { justify-items: start; } }
+  @media (max-width: 480px) { .st-rail { --rail-col: 76%; } .q-tiles { grid-template-columns: minmax(0, 1fr); } .pm img { width: 84px; height: 84px; } }
 </style>

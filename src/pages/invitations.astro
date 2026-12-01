@@ -8,6 +8,7 @@ import Base from '../layouts/Base.astro'
 import PageHero from '../components/PageHero.astro'
 import Icon from '../components/Icon.astro'
 import DownloadBand from '../components/DownloadBand.astro'
+import RailNav from '../components/RailNav.astro'
 import { app, artSrc, occasionArt, OCCASIONS } from '../lib/data'
 import { COUNTS } from '../data/site'
 const F = app.rewards.freeInvite
@@ -23,9 +24,10 @@ const cards = ['housewarming-ceremony', 'first-birthday', 'wedding-reception', '
   <section class="section-tight" aria-labelledby="ic-title">
     <div class="wrap">
       <h2 id="ic-title" class="sr">Invitation designs</h2>
-      <ul class="deck">
+      <div class="rail deck-rail" data-rail>
+      <ul class="deck rail-track" data-rail-track>
         {cards.map((c, i) => (
-          <li class="iv reveal" style={`--r:${[-3, 2, -1.5, 2.5, -2, 1.5, -2.5, 1][i]}deg`}>
+          <li class="iv" style={`--r:${[-3, 2, -1.5, 2.5, -2, 1.5, -2.5, 1][i]}deg`}>
             {c.art && <img src={artSrc(c.art)} alt="" width="160" height="160" loading="lazy" />}
             <small>You’re invited</small>
             <b>{c.name}</b>
@@ -33,15 +35,20 @@ const cards = ['housewarming-ceremony', 'first-birthday', 'wedding-reception', '
           </li>
         ))}
       </ul>
+      <RailNav label="design" />
+      </div>
     </div>
   </section>
 
   <section class="section-tight" aria-labelledby="inc-title">
     <div class="wrap">
       <div class="head"><p class="eyebrow">What every invitation includes</p><h2 id="inc-title" class="h2">More than a card.<br /><span class="hl">A guest list that runs itself.</span></h2></div>
-      <ul class="inc">
-        {app.inviteIncludes.map((t, i) => <li class="card reveal"><span class="disc"><Icon name={ICONS[i] ?? 'Check'} /></span><b>{t}</b></li>)}
+      <div class="rail inc-rail" data-rail>
+      <ul class="inc rail-track" data-rail-track>
+        {app.inviteIncludes.map((t, i) => <li class="card"><span class="disc"><Icon name={ICONS[i] ?? 'Check'} /></span><b>{t}</b></li>)}
       </ul>
+      <RailNav label="item" />
+      </div>
       <div class="free card">
         <span class="disc"><Icon name="Gift" /></span>
         <div><b>{F.title}</b><small>{F.what} — a welcome gift when you sign up, valid {F.days} days.</small></div>
@@ -53,14 +60,16 @@ const cards = ['housewarming-ceremony', 'first-birthday', 'wedding-reception', '
   <DownloadBand title="Send your first invitation free." />
 </Base>
 <style>
-  .deck { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; padding: 10px 0; }
+  .deck-rail { --rail-col: calc((100% - 3 * 18px) / 4); --rail-gap: 18px; }
+  .deck { padding-block: 16px 24px; }
+  .inc > li { height: 100%; }
   .iv { display: grid; justify-items: center; gap: 6px; padding: 18px 14px 16px; border-radius: 22px; text-align: center; background: linear-gradient(170deg, #fff, #F8F4FF); box-shadow: 0 0 0 1px var(--am-200), 0 24px 44px -32px rgba(43, 14, 102, .6); rotate: var(--r); transition: rotate .5s var(--spring), translate .5s var(--spring); }
   .iv:hover { rotate: 0deg; translate: 0 -6px; }
   .iv img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 5px #fff, 0 0 0 6px var(--am-200); }
   .iv small { margin-top: 6px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #DB2777; }
   .iv b { font-size: 17px; font-weight: 800; }
   .rsvp { margin-top: 6px; padding: 7px 12px; border-radius: 10px; background: #16A34A; color: #fff; font-size: 12.5px; font-weight: 800; }
-  .inc { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .inc-rail { --rail-col: calc((100% - 4 * 12px) / 5); --rail-gap: 12px; }
   .inc li { display: grid; gap: 12px; align-content: start; padding: 20px; }
   .inc .disc { background: var(--am-50); color: var(--am); }
   .inc b { font-size: 16px; font-weight: 800; line-height: 1.35; }
@@ -68,7 +77,6 @@ const cards = ['housewarming-ceremony', 'first-birthday', 'wedding-reception', '
   .free .disc { background: #fff; color: #DB2777; }
   .free > div { flex: 1; display: grid; gap: 2px; } .free b { font-size: 18px; font-weight: 800; } .free small { font-size: 14.5px; color: var(--ink-2); }
   .clause { display: flex; gap: 8px; align-items: flex-start; margin-top: 16px; }
-  @media (max-width: 1020px) { .inc { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 760px) { .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); } .inc { grid-template-columns: repeat(2, minmax(0, 1fr)); } .free { flex-wrap: wrap; } }
-  @media (max-width: 420px) { .inc { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1020px) { .inc-rail { --rail-col: calc((100% - 2 * 12px) / 3); } .deck-rail { --rail-col: calc((100% - 2 * 18px) / 3); } }
+  @media (max-width: 760px) { .deck-rail { --rail-col: 58%; } .inc-rail { --rail-col: 62%; } .free { flex-wrap: wrap; } }
 </style>

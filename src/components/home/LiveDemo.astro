@@ -110,7 +110,7 @@ const WHEN = [['2', 'In 2 days', '30 min'], ['6', 'Next week', '2 h'], ['30', 'I
 
 <style>
   .demo-box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border-radius: var(--r-xl); background: #fff; box-shadow: var(--lift-2); overflow: hidden; }
-  .ask { padding: clamp(20px, 3vw, 36px); display: grid; gap: 22px; align-content: start; }
+  .ask { padding: clamp(18px, 2.6vw, 32px); display: grid; gap: 18px; align-content: start; }
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   legend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; padding: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
   legend small { font-size: 12.5px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; }
@@ -141,7 +141,7 @@ const WHEN = [['2', 'In 2 days', '30 min'], ['6', 'Next week', '2 h'], ['30', 'I
   .go[disabled] { opacity: .7; cursor: progress; }
   .fine { display: flex; align-items: center; gap: 6px; justify-content: center; margin-top: -8px; font-size: 13px; font-weight: 700; color: var(--ink-3); }
 
-  .live { position: relative; display: flex; flex-direction: column; background: #F5F3F8; min-height: 640px; }
+  .live { position: relative; display: flex; flex-direction: column; background: #F5F3F8; min-height: 560px; }
   .live-map { position: relative; height: 270px; overflow: hidden; flex: none; }
   .streets { position: absolute; inset: -20%; rotate: -10deg; background:
       linear-gradient(90deg, transparent 47%, #fff 47%, #fff 53%, transparent 53%) 0 0 / 96px 96px,
@@ -189,7 +189,22 @@ const WHEN = [['2', 'In 2 days', '30 min'], ['6', 'Next week', '2 h'], ['30', 'I
   .end p :global(svg) { flex: none; margin-top: 2px; }
   .end :global(.btn) { width: 100%; }
   @media (max-width: 920px) { .demo-box { grid-template-columns: minmax(0, 1fr); } .live { min-height: 0; } .live-map { height: 220px; } }
-  @media (max-width: 480px) { .occ { grid-template-columns: repeat(2, minmax(0, 1fr)); } .when { grid-template-columns: minmax(0, 1fr); } .svcs { grid-template-columns: minmax(0, 1fr); } }
+  /* Phone: occasions are one swipe row, the dates three across — the whole ask fits in about a screen. */
+  @media (max-width: 600px) {
+    .ask { gap: 16px; }
+    legend { margin-bottom: 8px; font-size: 16px; }
+    .occ { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 98px; overflow-x: auto; scrollbar-width: none; margin-inline: -18px; padding: 2px 18px 4px; scroll-snap-type: x proximity; }
+    .occ::-webkit-scrollbar { display: none; }
+    .occ-t { scroll-snap-align: start; font-size: 12px; } .occ-t img, .occ-ph { width: 52px; height: 52px; }
+    .when { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .when-t { min-height: 52px; padding: 8px; gap: 0; justify-content: center; text-align: center; }
+    .when-t .tick { display: none; }
+    .when-t b { font-size: 13px; } .when-t small { font-size: 11px; }
+    .svcs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .svcs :global(.svc-t) { font-size: 12.5px; min-height: 44px; padding: 8px 10px; gap: 7px; }
+    .svcs :global(.svc-t .tick) { width: 18px; height: 18px; }
+    .live-map { height: 150px; }
+  }
 </style>
 
 <script>

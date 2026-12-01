@@ -1,0 +1,19 @@
+---
+/**
+ * The foot of a .rail: where you are ("1–3 of 6", filled in by
+ * Interact.astro), a progress bar and the two arrows. Put it inside the
+ * [data-rail] element, after its [data-rail-track]. It hides itself when
+ * everything already fits.
+ */
+import Icon from './Icon.astro'
+interface Props { label?: string; class?: string }
+const { label = 'items', class: cls } = Astro.props
+---
+<div class:list={['rail-foot', cls]}>
+  <span class="rail-count" data-rail-count aria-hidden="true"></span>
+  <span class="rail-bar" aria-hidden="true"><i></i></span>
+  <div class="rail-nav">
+    <button type="button" class="rail-btn" data-rail-prev aria-label={`Previous ${label}`}><Icon name="ChevronLeft" size={20} /></button>
+    <button type="button" class="rail-btn" data-rail-next aria-label={`Next ${label}`}><Icon name="ChevronRight" size={20} /></button>
+  </div>
+</div>

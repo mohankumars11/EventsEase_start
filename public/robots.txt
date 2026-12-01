@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /og
 
-Sitemap: https://sambramo.com/sitemap-index.xml
+Sitemap: https://sambramo.in/sitemap-index.xml

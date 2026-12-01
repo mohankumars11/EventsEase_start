@@ -10,6 +10,7 @@ import PageHero from '../components/PageHero.astro'
 import Icon from '../components/Icon.astro'
 import StoreButton from '../components/StoreButton.astro'
 import DownloadBand from '../components/DownloadBand.astro'
+import RailNav from '../components/RailNav.astro'
 import { app } from '../lib/data'
 const W = app.rewards.welcome, R = app.rewards.referral, F = app.rewards.freeInvite
 const rs = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN')}`
@@ -31,7 +32,8 @@ const FLOW = [
         <p class="eyebrow">Welcome gifts</p>
         <h2 id="w-title" class="h2">Two scratch cards,<br /><span class="hl">yours on sign-up.</span></h2>
       </div>
-      <div class="tix">
+      <div class="rail tix-rail" data-rail>
+      <div class="tix rail-track" data-rail-track>
         <article class="tk card">
           <span class="tk-pct num">{W.pct}%</span>
           <div><p class="tk-k">Welcome offer</p><h3 class="h3">{W.pct}% off your first booking</h3>
@@ -43,6 +45,8 @@ const FLOW = [
           <ul><li>{F.what}</li><li>One-tap WhatsApp RSVP for every guest</li><li>Valid {F.days} days</li></ul></div>
         </article>
       </div>
+      <RailNav label="card" />
+      </div>
     </div>
   </section>
 
@@ -53,15 +57,22 @@ const FLOW = [
         <h2 id="r-title" class="h2">Give {R.pct}%.<br /><span class="hl">Get {R.pct}% + {R.bonus}%.</span></h2>
         <p class="lede">Invite the people you celebrate with. When they book, pay for and finish their first event — and you have finished one of your own — your rewards unlock.</p>
       </div>
-      <ol class="flow">
-        {FLOW.map(([ic, t, d], i) => <li class="reveal"><span class="disc"><Icon name={ic} /></span><span class="n num">{String(i + 1).padStart(2, '0')}</span><h3 class="h4">{t}</h3><p>{d}</p></li>)}
+      <div class="rail flow-rail" data-rail>
+      <ol class="flow rail-track" data-rail-track>
+        {FLOW.map(([ic, t, d], i) => <li><span class="disc"><Icon name={ic} /></span><span class="n num">{String(i + 1).padStart(2, '0')}</span><h3 class="h4">{t}</h3><p>{d}</p></li>)}
       </ol>
+      <RailNav label="step" />
+      </div>
     </div>
   </section>
 
   <section class="section-tight" aria-labelledby="c-title">
-    <div class="wrap two">
-      <article class="card box">
+    <div class="wrap two" data-tabs="phone">
+      <div class="seg fit two-seg" aria-label="Show">
+        <button type="button" data-tab="credit" aria-selected="true">Credit</button>
+        <button type="button" data-tab="masters" aria-selected="false">For masters</button>
+      </div>
+      <article class="card box" data-pane="credit">
         <p class="eyebrow">SAMBRAMO credit</p>
         <h2 id="c-title" class="h3">Cancel, and keep more as credit.</h2>
         <p class="muted">When you cancel a booking you can take a refund — or choose credit and get more back. Credit is added at once and works on any booking for 12 months.</p>
@@ -70,7 +81,7 @@ const FLOW = [
         </ul>
         <a class="btn btn-ghost" href="/refunds">How refunds work<Icon name="ArrowRight" size={18} /></a>
       </article>
-      <article class="card box">
+      <article class="card box" data-pane="masters">
         <p class="eyebrow">For masters</p>
         <h2 class="h3">Invite other professionals.</h2>
         <p class="muted">Partners can invite event professionals from the <span class="tm">SAMBRAMO</span> Partner app — Trade Champion. When a referral campaign is running, the app shows its reward and how many referrals qualify. Qualifying is not payment: a reward shows as paid only after the payout is made.</p>
@@ -82,8 +93,10 @@ const FLOW = [
   {terms && (
     <section class="section-tight" aria-labelledby="t-title">
       <div class="wrap-narrow">
-        <h2 id="t-title" class="h3">The fine print, from the Terms of use</h2>
-        <div class="prose fp">{terms.p.map((t: string) => <p>{t}</p>)}</div>
+        <details class="fold fp-fold">
+          <summary><h2 id="t-title" class="h4">The fine print, from the Terms of use</h2><span class="fold-x" aria-hidden="true"></span></summary>
+          <div class="fold-body prose fp">{terms.p.map((t: string) => <p>{t}</p>)}</div>
+        </details>
         <p><a class="btn btn-ghost" href="/legal/terms">Read the full Terms of use<Icon name="ArrowRight" size={18} /></a></p>
       </div>
     </section>
@@ -91,7 +104,10 @@ const FLOW = [
   <DownloadBand title="Your welcome cards are waiting in the app." />
 </Base>
 <style>
-  .tix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .tix-rail { --rail-col: calc((100% - 16px) / 2); --rail-gap: 16px; }
+  .tix > .tk, .flow > li { height: 100%; }
+  .two-seg { grid-column: 1 / -1; width: 100%; } .two-seg button { flex: 1; }
+  .fp-fold { margin-bottom: 12px; }
   .tk { position: relative; display: flex; gap: 22px; align-items: flex-start; padding: 26px; overflow: hidden; background: linear-gradient(120deg, #F8F4FF, #FDF2F8); box-shadow: 0 0 0 1px var(--am-200), var(--lift); }
   .tk::before, .tk::after { content: ''; position: absolute; left: 118px; width: 22px; height: 22px; border-radius: 50%; background: #fff; }
   .tk::before { top: -11px; } .tk::after { bottom: -11px; }
@@ -102,7 +118,7 @@ const FLOW = [
   .tk li { display: flex; gap: 8px; font-size: 15px; font-weight: 600; color: var(--ink-2); }
   .tk li::before { content: ''; width: 7px; height: 7px; margin-top: 8px; border-radius: 50%; background: var(--brand-2); flex: none; }
   .refer { background: linear-gradient(180deg, #fff, var(--am-50) 50%, #fff); }
-  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .flow-rail { --rail-col: calc((100% - 3 * 14px) / 4); --rail-gap: 14px; }
   .flow li { position: relative; padding: 22px; border-radius: var(--r-lg); background: #fff; box-shadow: var(--lift); }
   .flow .disc { background: var(--am-50); color: var(--am); }
   .flow .n { position: absolute; right: 20px; top: 20px; font-size: 28px; font-weight: 800; color: var(--am-100); }
@@ -113,8 +129,8 @@ const FLOW = [
   .lad li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--am-50); font-size: 14px; }
   .lad b { font-weight: 800; } .lad span { text-align: right; color: var(--ink-2); font-weight: 600; } .lad em { font-style: normal; font-weight: 800; color: var(--brand); display: block; }
   .box .btn-ghost { justify-self: start; padding-left: 0; }
-  .fp { margin-top: 14px; }
-  @media (max-width: 960px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 760px) { .tix, .two { grid-template-columns: minmax(0, 1fr); } .tk { flex-direction: column; } .tk::before, .tk::after { display: none; } }
-  @media (max-width: 520px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+  .fp { margin-top: 0; }
+  @media (max-width: 960px) { .flow-rail { --rail-col: calc((100% - 14px) / 2); } }
+  @media (max-width: 760px) { .tix-rail { --rail-col: 84%; } .two { grid-template-columns: minmax(0, 1fr); gap: 12px; } .tk { flex-direction: column; gap: 14px; padding: 20px; } .tk-pct { width: 72px; height: 72px; font-size: 24px; } .tk::before, .tk::after { display: none; } }
+  @media (max-width: 520px) { .flow-rail { --rail-col: 78%; } }
 </style>

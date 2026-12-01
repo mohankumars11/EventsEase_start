@@ -1,4 +1,4 @@
-# Sambramo — brand website (sambramo.com)
+# Sambramo — brand website (sambramo.in)
 
 The public website for Sambramo: what the app does, for the families who host
 celebrations and for the masters (partners) who deliver them. **Nothing is
@@ -30,6 +30,34 @@ MSYS_NO_PATHCONV=1 node scripts/shoot.mjs / shots/home-m.png --mobile --full --d
 MSYS_NO_PATHCONV=1 node scripts/shoot.mjs / shots/demo.png --to "#try .demo-box" --eval "document.querySelector('[data-go]').click()" --wait 5000
 MSYS_NO_PATHCONV=1 node scripts/shoot.mjs /og public/og.png --size 1200x630   # the share card
 ```
+
+Checks to run after a layout change (all need `npm run preview` on :4330):
+
+```bash
+MSYS_NO_PATHCONV=1 node scripts/measure.mjs            # every page's height in screens, phone + laptop, tallest sections
+MSYS_NO_PATHCONV=1 node scripts/check-interact.mjs     # clicks every switch, arrow, dropdown and search box; must say 34/34
+MSYS_NO_PATHCONV=1 node scripts/audit-buttons.mjs / /partners …   # no button that does nothing
+MSYS_NO_PATHCONV=1 node scripts/shoot-mobile-sheet.mjs shots/m.png "/|--to|#days" …    # phone contact sheet
+MSYS_NO_PATHCONV=1 node scripts/shoot-desktop-sheet.mjs shots/d.png "/|--to|#days" …   # laptop contact sheet
+```
+
+## Less scrolling, nothing left out
+
+Every word stays in the HTML (search engines and the gate read it), but long
+content is folded into three shapes, wired once in `components/Interact.astro`
+and styled in `styles/global.css`:
+
+- **`.rail`** — a row you swipe, drag or step through: `<div class="rail" data-rail>`
+  around a `.rail-track[data-rail-track]`, then `<RailNav label="…" />` (count,
+  progress bar, arrows; hides itself when everything fits). Set `--rail-col`
+  for the card width.
+- **`.seg` + `[data-tabs]`** — a switch that shows one `[data-pane]` at a time.
+  `data-tabs="phone"` switches only on a phone and shows every pane on a laptop.
+  A `[data-tab-go]` link flips its switch; a `#hash` inside a closed pane opens it.
+  `home/Duo.astro` pairs whole sections behind a sticky switch.
+- **`details.fold`** — a dropdown that opens smoothly; `data-fold-phone` is a
+  dropdown on a phone and a plain open heading on a laptop (the footer);
+  `[data-fold-all]` opens or closes every dropdown in its `[data-folds]`.
 
 ## The product's words come from the app — never retype them
 

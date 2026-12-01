@@ -28,9 +28,12 @@ const APPS = [
         <p class="dl-sub">{sub ?? `Hand the calls, the quotes and the waiting to the app. Booking, chat, payment and the event-day map all live there, so every booking stays protected. Live in ${SITE.city}.`}</p>
         <div class="dl-book"><BookNow who="customer" tone="white" /></div>
       </div>
-      <div class="apps">
+      <div class="apps" data-tabs="phone">
+        <div class="seg fit app-seg" aria-label="Which app">
+          {APPS.map((a, i) => <button type="button" data-tab={a.who} aria-selected={i === 0 ? 'true' : 'false'}>{a.k}</button>)}
+        </div>
         {APPS.map(a => (
-          <article class="app">
+          <article class="app" data-pane={a.who}>
             <div class="app-top">
               <img class="app-art" src={a.art} alt="" width="72" height="72" loading="lazy" />
               <div><p class="app-k">{a.k}</p><h3><span class="tm">SAMBRAMO</span>{a.who === 'partner' ? ' Partner' : ''}</h3><p class="app-f">{STORE[a.who].for}</p></div>
@@ -44,24 +47,37 @@ const APPS = [
   </div>
 </section>
 <style>
-  .dl-box { position: relative; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(28px, 4.4vw, 60px); border-radius: var(--r-xl); overflow: hidden; color: #fff; background: var(--splash); box-shadow: 0 40px 80px -50px rgba(10, 2, 30, .7); }
+  .dl-box { position: relative; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(20px, 3.4vw, 48px); align-items: center; padding: clamp(24px, 3.6vw, 48px); border-radius: var(--r-xl); overflow: hidden; color: #fff; background: var(--splash); box-shadow: 0 40px 80px -50px rgba(10, 2, 30, .7); }
   .dl-rings { left: 0; top: 50%; width: 820px; aspect-ratio: 1; translate: -40% -50%; --rc: rgba(196, 167, 255, .4); }
   .dl-copy { position: relative; }
-  .dl-copy .h2 { margin-top: 18px; color: #fff; }
-  .dl-book { margin-top: 22px; color: #fff; }
+  .dl-copy .h2 { margin-top: 14px; color: #fff; }
+  .dl-book { margin-top: 18px; color: #fff; }
   .dl-book :global(.btn) { color: var(--splash); }
-  .dl-sub { margin-top: 16px; font-size: 17px; font-weight: 500; max-width: 38ch; color: rgba(255, 255, 255, .9); }
+  .dl-sub { margin-top: 12px; font-size: 16.5px; font-weight: 500; max-width: 40ch; color: rgba(255, 255, 255, .9); }
   .apps { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .app { display: grid; gap: 16px; align-content: start; padding: 20px; border-radius: var(--r-lg); background: #fff; color: var(--ink); box-shadow: 0 24px 44px -30px rgba(10, 2, 30, .8); }
+  .app-seg { grid-column: 1 / -1; justify-self: start; background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+  .app-seg button { color: #fff; }
+  .app-seg button[aria-selected='true'] { color: var(--splash); background: #fff; box-shadow: 0 10px 20px -12px rgba(10, 2, 30, .8); }
+  .app { display: grid; gap: 14px; align-content: start; padding: 18px; border-radius: var(--r-lg); background: #fff; color: var(--ink); box-shadow: 0 24px 44px -30px rgba(10, 2, 30, .8); }
   .app-top { display: flex; gap: 12px; align-items: center; }
-  .app-art { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 4px var(--am-50); }
+  .app-art { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 4px var(--am-50); }
   .app-k { font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--brand); }
   .app h3 { font-size: 18px; font-weight: 800; }
   .app-f { font-size: 13px; color: var(--ink-2); font-weight: 600; }
-  .app :global(.badges) { display: grid; grid-template-columns: 1fr; gap: 8px; }
-  .app :global(.badge) { justify-content: center; }
-  .app-qr { display: grid; justify-items: center; padding-top: 4px; border-top: 1px solid var(--line); }
-  .app-qr :global(.qr) { margin-top: 12px; }
+  /* Both store badges side by side in every card. */
+  .app :global(.badges) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .app :global(.badge) { min-width: 0; height: 48px; gap: 7px; padding: 0 10px; justify-content: center; }
+  .app :global(.badge svg) { width: 22px; height: 22px; }
+  .app :global(.badge .bt small) { font-size: 9.5px; }
+  .app :global(.badge .bt b) { font-size: 15px; }
+  .app-qr { display: grid; justify-items: center; padding-top: 2px; border-top: 1px solid var(--line); }
+  .app-qr :global(.qr) { margin-top: 10px; }
   @media (max-width: 1020px) { .dl-box { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 600px) { .apps { grid-template-columns: minmax(0, 1fr); } .app { padding: 16px; } .app :global(.badges) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .app-qr { display: none; } }
+  /* Phone: one app at a time, switched above — hosts first. */
+  @media (max-width: 720px) {
+    .apps { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .app-seg { width: 100%; } .app-seg button { flex: 1; padding: 0 10px; }
+    .app { padding: 16px; }
+    .app-qr { display: none; }
+  }
 </style>

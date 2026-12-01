@@ -13,6 +13,8 @@ import PhoneBand from '../components/PhoneBand.astro'
 import Problems from '../components/home/Problems.astro'
 import BeforeSunrise from '../components/home/BeforeSunrise.astro'
 import DownloadBand from '../components/DownloadBand.astro'
+import Duo from '../components/home/Duo.astro'
+import RailNav from '../components/RailNav.astro'
 import { GROUPS, app, artSrc, serviceArt } from '../lib/data'
 import { PARTNER_STEPS, PARTNER_FAQ, COUNTS } from '../data/site'
 const RULE_ICON: Record<string, string> = { percent: 'Percent', phone: 'PhoneCall', clock: 'Clock3', wallet: 'Wallet', check: 'CheckCircle2', badge: 'BadgeCheck', map: 'Navigation', undo: 'Undo2', alert: 'AlertTriangle', ban: 'Ban' }
@@ -36,27 +38,51 @@ const faq = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity:
     <AppPhone layout="hero" app="partner" id="partner-phone" />
   </PhoneBand>
 
-  <BeforeSunrise cta={false} />
-
-  <section class="section-tight" aria-labelledby="pp-title">
-    <div class="wrap head center">
-      <p class="eyebrow">What changes for you</p>
-      <h2 id="pp-title" class="h2">The usual way costs you.<br /><span class="hl">This way pays you.</span></h2>
+  <Duo id="why" label="Why partner" tone="dawn" tabs={[['dawn', 'Sun', 'Before sunrise'], ['changes', 'RefreshCw', 'What changes for you']]}>
+    <BeforeSunrise cta={false} pane="dawn" />
+    <div class="pp" data-pane="changes">
+      <section class="section-tight pp-h" aria-labelledby="pp-title">
+        <div class="wrap head center">
+          <p class="eyebrow">What changes for you</p>
+          <h2 id="pp-title" class="h2">The usual way costs you.<br /><span class="hl">This way pays you.</span></h2>
+        </div>
+      </section>
+      <Problems only="partner" heading={false} />
     </div>
-  </section>
-  <div class="pp"><Problems only="partner" heading={false} /></div>
+  </Duo>
 
-  <section class="section how" id="how" aria-labelledby="how-title">
+  <Duo id="steps" label="Steps" tabs={[['job', 'Route', 'How a job works'], ['join', 'UserPlus', 'How to join']]}>
+  <section class="section how" id="how" aria-labelledby="how-title" data-pane="job">
     <div class="wrap">
       <div class="head">
         <p class="eyebrow">How a job works</p>
         <h2 id="how-title" class="h2">From a request to your bank,<br /><span class="hl">in six steps.</span></h2>
       </div>
-      <ol class="job-steps">
-        {JOB.map(([ic, t, d], i) => <li class="reveal"><span class="disc"><Icon name={ic} /></span><span class="num k">{String(i + 1).padStart(2, '0')}</span><h3 class="h4">{t}</h3><p>{d}</p></li>)}
-      </ol>
+      <div class="rail job-rail" data-rail>
+        <ol class="job-steps rail-track" data-rail-track>
+          {JOB.map(([ic, t, d], i) => <li><span class="disc"><Icon name={ic} /></span><span class="num k">{String(i + 1).padStart(2, '0')}</span><h3 class="h4">{t}</h3><p>{d}</p></li>)}
+        </ol>
+        <RailNav label="step" />
+      </div>
     </div>
   </section>
+
+  <section class="section join" id="join" aria-labelledby="join-title" data-pane="join">
+    <div class="wrap">
+      <div class="head center">
+        <p class="eyebrow">How to join</p>
+        <h2 id="join-title" class="h2">Five steps, all in the partner app.</h2>
+      </div>
+      <div class="rail jn-rail" data-rail>
+        <ol class="jn rail-track" data-rail-track>
+          {PARTNER_STEPS.map(s => <li><span class="n">{s.n}</span><h3 class="h4">{s.title}</h3><p>{s.body}</p></li>)}
+        </ol>
+        <RailNav label="step" />
+      </div>
+      <div class="jn-cta"><BookNow who="partner" /><StoreButton who="partner" center /></div>
+    </div>
+  </section>
+  </Duo>
 
   <section class="section-tight trades" aria-labelledby="tr-title">
     <div class="wrap">
@@ -65,9 +91,12 @@ const faq = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity:
         <h2 id="tr-title" class="h2">{COUNTS.services} trades.<br /><span class="hl">List up to {COUNTS.maxTrades} — your best.</span></h2>
         <p class="lede">A shorter list you can deliver earns more than a long one you cannot. Everything you list is a promise Sambramo makes to a customer on your behalf.</p>
       </div>
-      <div class="tr-grid">
+      <div class="tr" data-tabs>
+        <div class="seg fit tr-seg" aria-label="Trade families">
+          {GROUPS.map((g, i) => <button type="button" data-tab={g.id} title={g.label} aria-selected={i === 0 ? 'true' : 'false'}>{g.chip}<span class="seg-n num">{g.services.length}</span></button>)}
+        </div>
         {GROUPS.map(g => (
-          <div class="tr-g">
+          <div class="tr-g" data-pane={g.id}>
             <h3>{g.label}</h3>
             <ul>{g.services.map(s => <li><a href={`/services/${s.slug}`}><span set:html={s.icon} />{s.label}</a></li>)}</ul>
           </div>
@@ -76,18 +105,6 @@ const faq = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity:
     </div>
   </section>
 
-  <section class="section join" id="join" aria-labelledby="join-title">
-    <div class="wrap">
-      <div class="head center">
-        <p class="eyebrow">How to join</p>
-        <h2 id="join-title" class="h2">Five steps, all in the partner app.</h2>
-      </div>
-      <ol class="jn">
-        {PARTNER_STEPS.map(s => <li class="reveal"><span class="n">{s.n}</span><h3 class="h4">{s.title}</h3><p>{s.body}</p></li>)}
-      </ol>
-      <div class="jn-cta"><BookNow who="partner" /><StoreButton who="partner" center /></div>
-    </div>
-  </section>
 
   <section class="section rules" aria-labelledby="rules-title">
     <div class="wrap">
@@ -96,9 +113,12 @@ const faq = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity:
         <h2 id="rules-title" class="h2">No surprises later.<br /><span class="hl">Here are the rules that bite.</span></h2>
         <p class="lede">These are the cards from the partner agreement you sign in the app (version {app.partner.version}). The full agreement is on its own page, word for word.</p>
       </div>
-      <ul class="rl">
-        {app.partner.rules.map(r => <li class="card reveal"><span class="disc"><Icon name={RULE_ICON[r.icon] ?? 'Info'} /></span><h3 class="h4">{r.title}</h3><p>{r.body}</p></li>)}
-      </ul>
+      <div class="rail rl-rail" data-rail>
+        <ul class="rl rail-track" data-rail-track>
+          {app.partner.rules.map(r => <li class="card"><span class="disc"><Icon name={RULE_ICON[r.icon] ?? 'Info'} /></span><h3 class="h4">{r.title}</h3><p>{r.body}</p></li>)}
+        </ul>
+        <RailNav label="rule" />
+      </div>
       <p class="rl-more"><a class="btn btn-soft" href="/legal/partner-agreement">Read the full partner agreement<Icon name="ArrowRight" size={18} /></a></p>
     </div>
   </section>
@@ -115,26 +135,46 @@ const faq = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity:
 </Base>
 <style>
   .pp :global(.ps) { padding-top: 0; }
-  .how { background: linear-gradient(180deg, #fff, var(--am-50) 40%, #fff); }
-  .tr-grid { columns: 3 260px; column-gap: 16px; }
-  .tr-g { break-inside: avoid; margin-bottom: 16px; padding: 20px; border-radius: var(--r-lg); box-shadow: var(--hair); }
+  .pp-h { padding-bottom: 0; }
+  .how { background: transparent; }
+  .job-rail { --rail-col: calc((100% - 2 * 16px) / 3); --rail-gap: 16px; }
+  .job-steps li { height: 100%; display: grid; align-content: start; gap: 8px; padding: 22px; border-radius: var(--r-lg); background: #fff; box-shadow: var(--lift); }
+  .job-steps .disc { background: var(--am-50); color: var(--am); }
+  .job-steps .k { font-size: 13px; font-weight: 800; color: var(--ink-3); letter-spacing: .08em; }
+  .job-steps p { color: var(--ink-2); font-size: 15px; }
+  /* Trades: one family at a time. */
+  .tr { display: grid; gap: 14px; }
+  .tr-seg { flex-wrap: wrap; width: 100%; gap: 6px; padding: 6px; }
+  .tr-seg button { min-height: 44px; padding: 0 14px; font-size: 14.5px; }
+  .tr-g { padding: 20px; border-radius: var(--r-lg); box-shadow: var(--hair); }
   .tr-g h3 { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
-  .tr-g ul { display: grid; gap: 4px; }
+  .tr-g ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 16px; }
   .tr-g a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-inline: -10px; border-radius: 12px; font-weight: 700; font-size: 15.5px; }
   .tr-g a:hover { background: var(--am-50); color: var(--am-ink); }
   .tr-g a span { display: grid; color: var(--am); } .tr-g :global(svg) { width: 19px; height: 19px; }
-  .jn { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-  .jn li { padding: 22px; border-radius: var(--r-lg); background: #fff; box-shadow: var(--lift); }
+  .jn-rail { --rail-col: calc((100% - 4 * 12px) / 5); --rail-gap: 12px; }
+  .jn li { height: 100%; padding: 22px; border-radius: var(--r-lg); background: #fff; box-shadow: var(--lift); }
   .jn .n { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--am); color: #fff; font-weight: 800; font-size: 17px; box-shadow: var(--lift-am); }
   .jn .h4 { margin-top: 14px; } .jn p { margin-top: 6px; color: var(--ink-2); font-size: 14.5px; }
-  .jn-cta { margin-top: 32px; display: grid; justify-items: center; gap: 18px; }
-  .rl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .rl li { padding: 22px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; }
+  .jn-cta { margin-top: 24px; display: grid; justify-items: center; gap: 16px; }
+  /* The rules: two rows you step through sideways. */
+  .rl-rail { --rail-col: calc((100% - 2 * 14px) / 3); --rail-gap: 14px; }
+  .rl { grid-template-rows: repeat(2, auto); }
+  .rl li { height: 100%; padding: 20px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 4px 14px; }
   .rl .disc { grid-row: span 2; background: var(--am-50); color: var(--am); }
   .rl li:nth-child(6) .disc { background: var(--rose-tint); color: var(--rose); }
   .rl li:last-child .disc, .rl li:nth-child(9) .disc { background: var(--am-100); color: var(--brand); }
-  .rl p { color: var(--ink-2); font-size: 15.5px; }
-  .rl-more { margin-top: 24px; }
-  .faqs { margin-top: 28px; }
-  @media (max-width: 680px) { .rl, .job-steps, .jn { grid-template-columns: minmax(0, 1fr); } }
+  .rl p { color: var(--ink-2); font-size: 15px; }
+  .rl-more { margin-top: 18px; }
+  .faqs { margin-top: 24px; }
+  @media (max-width: 1020px) { .job-rail, .rl-rail { --rail-col: calc((100% - 16px) / 2); } .jn-rail { --rail-col: calc((100% - 2 * 12px) / 3); } }
+  @media (max-width: 720px) {
+    .job-rail, .jn-rail { --rail-col: 80%; }
+    .rl-rail { --rail-col: 84%; }
+    .rl { grid-template-rows: none; }
+    .tr-seg { flex-wrap: nowrap; margin-inline: calc(var(--gutter) * -1); padding: 0 var(--gutter) 4px; border-radius: 0; background: transparent; box-shadow: none; }
+    .tr-seg button { background: var(--am-50); box-shadow: inset 0 0 0 1px var(--am-200); }
+    .tr-seg button[aria-selected='true'] { background: var(--splash); }
+    .tr-g { padding: 14px 16px; } .tr-g ul { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>

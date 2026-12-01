@@ -10,7 +10,10 @@
  * gate would refuse invented ones.
  */
 import Icon from '../Icon.astro'
+import RailNav from '../RailNav.astro'
 import { artSrc } from '../../lib/data'
+interface Props { pane?: string; go?: string }
+const { pane, go } = Astro.props
 const M = [
   { art: 'occ-haldi-ceremony', toast: ['Caterer', 'calling…'], ic: 'PhoneCall', note: '7:10 am · her haldi', line: 'You watched her haldi from the kitchen door. The caterer had called again.' },
   { art: 'occ-milestone-birthday', toast: ['Decorator', 'balance pending'], ic: 'Wallet', note: '1:30 pm · Amma’s 60th', line: 'Everyone is in the family photo except you. You were outside, settling the decorator.' },
@@ -20,13 +23,14 @@ const M = [
   { art: 'occ-housewarming-ceremony', toast: ['Ammamma', 'is the gravy onion-free?'], ic: 'MessageCircle', note: 'lunch · the housewarming', line: 'Ammamma quietly asked if the gravy had onion. You didn’t know. Nobody had asked the cook.' },
 ]
 ---
-<section class="section mom" id="moments" aria-labelledby="mom-title">
+<section class="section mom" id="moments" aria-labelledby="mom-title" data-pane={pane}>
   <div class="wrap">
     <div class="head center">
       <p class="eyebrow">Sound familiar?</p>
       <h2 id="mom-title" class="h2">You remember the calls.<br /><span class="hl">You were meant to remember the day.</span></h2>
     </div>
-    <ul class="wall">
+    <div class="rail mom-rail" data-rail>
+    <ul class="wall rail-track" data-rail-track>
       {M.map((m, i) => (
         <li class="mem" tabindex="0" style={`--r:${[-2.2, 1.6, -1.1, 2, -1.6, 1.2][i]}deg`}>
           <figure>
@@ -42,16 +46,20 @@ const M = [
         </li>
       ))}
     </ul>
+    <RailNav label="moment" />
+    </div>
     <div class="turn">
       <p class="turn-1">Sambramo takes every one of those calls,</p>
       <p class="turn-2"><span class="hl">and gives you the day back.</span></p>
-      <a href="#day" class="btn btn-soft">See the same day, done our way<Icon name="ChevronDown" size={18} /></a>
+      <a href="#day" class="btn btn-soft" data-tab-go={go}>See the same day, done our way<Icon name="ChevronDown" size={18} /></a>
     </div>
   </div>
 </section>
 <style>
   .mom { background: linear-gradient(180deg, #fff 0%, #FBF9FC 40%, #fff 100%); }
-  .wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.6vw, 34px); padding: 10px 0; }
+  /* One row of polaroids you swipe or step through — never a wall to scroll past. */
+  .mom-rail { --rail-col: clamp(240px, 24vw, 290px); --rail-gap: clamp(16px, 2vw, 26px); }
+  .wall { padding-block: 16px 28px; }
   .mem { outline: none; }
   .mem figure { margin: 0; padding: 14px 14px 18px; border-radius: 10px; background: #fff; rotate: var(--r); box-shadow: 0 0 0 1px #EEE9F2, 0 22px 40px -28px rgba(30, 20, 50, .55); transition: rotate .6s var(--spring), translate .6s var(--spring), box-shadow .4s; }
   .mem:hover figure, .mem:focus figure { rotate: 0deg; translate: 0 -6px; box-shadow: 0 0 0 1px #EEE9F2, 0 34px 60px -30px rgba(30, 20, 50, .6); }
@@ -68,13 +76,8 @@ const M = [
   figcaption { display: grid; gap: 6px; padding: 14px 4px 0; }
   .note { font-size: 12.5px; color: var(--splash-ink); }
   .line { font-size: 16px; font-weight: 600; color: var(--ink-2); line-height: 1.5; }
-  .turn { display: grid; justify-items: center; text-align: center; gap: 4px; margin-top: clamp(48px, 6vw, 80px); }
+  .turn { display: grid; justify-items: center; text-align: center; gap: 4px; margin-top: clamp(24px, 3.4vw, 44px); }
   .turn-1 { font-size: clamp(24px, 3.2vw, 40px); font-weight: 800; letter-spacing: -0.01em; }
-  .turn-2 { font-size: clamp(28px, 4vw, 52px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; margin: 6px 0 22px; }
-  @media (max-width: 980px) { .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 620px) {
-    .wall { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; margin-inline: -16px; padding: 14px 24px 26px; scrollbar-width: none; }
-    .wall::-webkit-scrollbar { display: none; }
-    .mem { flex: 0 0 78%; scroll-snap-align: center; }
-  }
+  .turn-2 { font-size: clamp(28px, 3.6vw, 46px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; margin: 4px 0 18px; }
+  @media (max-width: 620px) { .mom-rail { --rail-col: 76%; } .line { font-size: 15px; } }
 </style>

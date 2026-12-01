@@ -14,6 +14,7 @@ import Icon from '../Icon.astro'
 import Toran from '../Toran.astro'
 import StoreButton from '../StoreButton.astro'
 import BookNow from '../BookNow.astro'
+import RailNav from '../RailNav.astro'
 import { OCCASIONS, SERVICE, artSrc, serviceArt } from '../../lib/data'
 
 type Mo = [time: string, svc: string, moment: string, relief: string]
@@ -64,8 +65,10 @@ for (const s of STORIES) {
 const poss = (n: string) => (/s$/i.test(n) ? `${n}’` : `${n}’s`)
 const fill = (t: string, who: string) => t.replace(/\{np\}/g, `<span data-np>${poss(who)}</span>`).replace(/\{n\}/g, `<span data-n>${who}</span>`)
 const first = STORIES[0]
+interface Props { pane?: string }
+const { pane } = Astro.props
 ---
-<section class="story" id="day" aria-labelledby="day-title" data-story-root>
+<section class="story" id="day" aria-labelledby="day-title" data-story-root data-pane={pane}>
   <Toran />
   <div class="wrap">
     <div class="head center">
@@ -92,24 +95,26 @@ const first = STORIES[0]
     </form>
 
     <div class="tl">
-      <div class="track" aria-hidden="true"><span class="sun"></span></div>
       {STORIES.map((s, i) => (
-        <ol class="mos" data-story={s.id} hidden={i !== 0}>
-          {s.mos.map(([t, svc, m, r]) => (
-            <li class:list={['mo', 'reveal', { close: !svc }]}>
-              <time class="splash-word">{t}</time>
-              <span class="dot" aria-hidden="true"></span>
-              <div class="mo-card">
-                {svc ? <img src={artSrc(serviceArt(svc))} alt="" width="96" height="96" loading="lazy" /> : <span class="moon" aria-hidden="true"></span>}
-                <div class="mo-t">
+        <div class="rail day-rail" data-rail data-story={s.id} hidden={i !== 0}>
+          <div class="hours" aria-label="Jump to a time">
+            {s.mos.map(([t], k) => <button type="button" class:list={['hr', { on: k === 0 }]} data-hour={k}><span class="hr-dot" aria-hidden="true"></span>{t}</button>)}
+          </div>
+          <ol class="mos rail-track" data-rail-track>
+            {s.mos.map(([t, svc, m, r]) => (
+              <li class:list={['mo', { close: !svc }]}>
+                <time class="splash-word">{t}</time>
+                <div class="mo-card">
+                  {svc ? <img src={artSrc(serviceArt(svc))} alt="" width="96" height="96" loading="lazy" /> : <span class="moon" aria-hidden="true"></span>}
                   <h3 set:html={fill(m, s.who)} />
                   <p class="rel"><Icon name="Check" size={15} stroke={3} /><span>{r}</span></p>
                   {svc && <span class="chip"><span set:html={SERVICE[svc].icon} />{SERVICE[svc].label}</span>}
                 </div>
-              </div>
-            </li>
-          ))}
-        </ol>
+              </li>
+            ))}
+          </ol>
+          <RailNav label="hour" />
+        </div>
       ))}
     </div>
 
@@ -128,16 +133,13 @@ const first = STORIES[0]
 <style>
   /* The day passes as you scroll — morning lilac, noon white, an evening
      amethyst — all light grounds of the splash purple, never orange. */
-  .story { position: relative; padding: 0 0 clamp(72px, 10vw, 136px); background: var(--am-50); }
+  .story { position: relative; padding: 0 0 clamp(52px, 7vw, 96px); background: var(--am-50); }
   @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
     .story { animation: daylight linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
-    .sun { animation: sunpath linear both; animation-timeline: --day; }
-    .tl { view-timeline: --day block; }
   } }
   @keyframes daylight { 0% { background-color: #F6F0FF; } 30% { background-color: #FBF9FF; } 55% { background-color: #FFFFFF; } 80% { background-color: #F8F4FF; } 100% { background-color: #F0E8FF; } }
-  @keyframes sunpath { 0% { background-color: var(--ring); } 50% { background-color: var(--brand-2); } 100% { background-color: var(--splash); } }
   .story .head { padding-top: clamp(40px, 5vw, 64px); }
-  .pick { display: grid; gap: 14px; justify-items: center; margin: 0 auto clamp(36px, 5vw, 56px); }
+  .pick { display: grid; gap: 12px; justify-items: center; margin: 0 auto clamp(22px, 3vw, 32px); }
   .occs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
   .oc { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1.5px var(--line-2), 0 10px 20px -16px rgba(43, 14, 102, .5); font-weight: 800; font-size: 15px; cursor: pointer; transition: box-shadow .2s, background .2s; }
   .oc input { position: absolute; opacity: 0; pointer-events: none; }
@@ -149,41 +151,44 @@ const first = STORIES[0]
   .who > span { font-size: 14px; font-weight: 800; color: var(--ink-2); white-space: nowrap; }
   .who input { width: 12ch; border: 0; outline: 0; background: transparent; font: inherit; font-weight: 800; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; color: var(--splash); }
 
-  .tl { position: relative; max-width: 900px; margin-inline: auto; }
-  .track { position: absolute; left: 142px; top: 0; bottom: 0; width: 4px; margin-left: -2px; border-radius: 4px; background: linear-gradient(180deg, var(--am-200), var(--am-100) 50%, var(--am-300)); }
-  /* The splash ring as a pulse travelling down the day with you. */
-  .sun { position: sticky; top: 50vh; display: block; width: 18px; height: 18px; margin-left: -7px; border-radius: 50%; background-color: var(--brand-2); box-shadow: 0 0 0 5px rgba(196, 167, 255, .45), 0 0 0 12px rgba(196, 167, 255, .18); }
-  .mos { display: grid; gap: clamp(18px, 3vw, 30px); }
-  .mo { display: grid; grid-template-columns: 120px 44px minmax(0, 1fr); align-items: center; }
-  .mo time { text-align: right; font-size: 15px; color: var(--splash); padding-right: 6px; }
-  .dot { justify-self: center; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--am-300); }
-  .mo-card { display: flex; align-items: center; gap: 18px; padding: 18px 22px 18px 18px; border-radius: var(--r-lg); background: rgba(255, 255, 255, .92); box-shadow: 0 0 0 1px rgba(238, 234, 245, .9), 0 20px 40px -32px rgba(43, 14, 102, .55); }
-  .mo-card img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 4px var(--am-50); }
-  .mo-t { display: grid; gap: 6px; min-width: 0; }
-  .mo-t h3 { font-size: clamp(19px, 2.1vw, 24px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
-  .mo-t h3 :global([data-n]), .mo-t h3 :global([data-np]), .h2 :global([data-np]) { color: var(--splash); }
-  .rel { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; font-weight: 600; color: var(--ok-ink); }
+  /* The day runs sideways: a row of hours to tap, the moments under it to swipe. */
+  .tl { position: relative; }
+  .day-rail { --rail-col: clamp(250px, 26vw, 300px); }
+  .hours { position: relative; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; padding: 2px 0 6px; }
+  .hours::-webkit-scrollbar { display: none; }
+  .hours::before { content: ''; position: absolute; left: 14px; right: 14px; top: 20px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--am-200), var(--am-100) 50%, var(--am-300)); }
+  .hr { position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 10px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1.5px var(--am-200); font-size: 14px; font-weight: 800; color: var(--am-ink); white-space: nowrap; transition: background-color .25s, color .25s, box-shadow .25s; }
+  .hr-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--am-300); transition: background-color .25s, box-shadow .25s; }
+  .hr:hover { background: var(--am-50); }
+  .hr.on { color: #fff; background: var(--splash); box-shadow: 0 10px 20px -12px rgba(91, 33, 168, .9); }
+  .hr.on .hr-dot { background: #fff; box-shadow: 0 0 0 4px rgba(196, 167, 255, .45); }
+  .mo { display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+  .mo time { font-size: 14px; color: var(--splash); padding-left: 4px; }
+  .mo-card { display: grid; align-content: start; gap: 8px; padding: 18px; border-radius: var(--r-lg); background: rgba(255, 255, 255, .94); box-shadow: 0 0 0 1px rgba(238, 234, 245, .9), 0 20px 40px -32px rgba(43, 14, 102, .55); }
+  .mo-card img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px var(--am-50); margin-bottom: 4px; }
+  .mo-card h3 { font-size: clamp(18px, 1.7vw, 21px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+  .mo-card h3 :global([data-n]), .mo-card h3 :global([data-np]), .h2 :global([data-np]) { color: var(--splash); }
+  .rel { display: flex; align-items: flex-start; gap: 8px; font-size: 14.5px; font-weight: 600; color: var(--ok-ink); }
   .rel :global(svg) { flex: none; margin-top: 3px; }
-  .chip { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9px; background: var(--am-50); color: var(--am-ink); font-size: 12.5px; font-weight: 800; }
+  .chip { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 4px 10px; border-radius: 9px; background: var(--am-50); color: var(--am-ink); font-size: 12.5px; font-weight: 800; }
   .chip span { display: grid; } .chip :global(svg) { width: 14px; height: 14px; }
   .close .mo-card { background: linear-gradient(135deg, #F4EEFF, #fff); }
-  .moon { width: 84px; height: 84px; border-radius: 50%; flex: none; background: radial-gradient(circle at 62% 38%, #fff 0 34%, transparent 35%), radial-gradient(circle, #E9DDFB, #D2BDFF); }
-  .finale { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); align-items: center; max-width: 900px; margin: clamp(48px, 6vw, 80px) auto 0; padding: clamp(22px, 3.4vw, 40px); border-radius: var(--r-xl); background: #fff; box-shadow: 0 0 0 1px var(--line), 0 40px 70px -50px rgba(43, 14, 102, .6); }
-  .finale img { width: clamp(150px, 18vw, 220px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 8px var(--am-50); }
+  .moon { width: 72px; height: 72px; border-radius: 50%; margin-bottom: 4px; background: radial-gradient(circle at 62% 38%, #fff 0 34%, transparent 35%), radial-gradient(circle, #E9DDFB, #D2BDFF); }
+  .finale { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(18px, 3.4vw, 40px); align-items: center; max-width: 900px; margin: clamp(24px, 3.4vw, 40px) auto 0; padding: clamp(18px, 2.8vw, 32px); border-radius: var(--r-xl); background: #fff; box-shadow: 0 0 0 1px var(--line), 0 40px 70px -50px rgba(43, 14, 102, .6); }
+  .finale img { width: clamp(110px, 13vw, 160px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 8px var(--am-50); }
   .f-1 { font-size: clamp(20px, 2.4vw, 28px); font-weight: 800; letter-spacing: -0.01em; }
-  .f-2 { font-size: clamp(56px, 8vw, 104px); color: var(--splash); margin: 4px 0 14px; }
-  .finale .row { margin-top: 20px; }
+  .f-2 { font-size: clamp(48px, 6.4vw, 84px); color: var(--splash); margin: 2px 0 10px; }
+  .finale .row { margin-top: 16px; }
   @media (max-width: 720px) {
-    .track { left: 14px; }
-    .mo { grid-template-columns: 28px minmax(0, 1fr); grid-template-areas: 'dot time' 'dot card'; row-gap: 6px; align-items: start; }
-    .mo time { grid-area: time; text-align: left; font-size: 14px; }
-    .dot { grid-area: dot; margin-top: 6px; }
-    .mo-card { grid-area: card; padding: 14px; gap: 12px; align-items: flex-start; }
-    .mo-card img, .moon { width: 56px; height: 56px; }
+    .day-rail { --rail-col: 74%; }
+    .hours { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
     .occs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
     .oc { padding-right: 10px; font-size: 14px; }
     .who { height: 54px; width: 100%; } .who input { font-size: 19px; width: 100%; min-width: 0; }
-    .finale { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } .finale .row { justify-content: center; }
+    .finale { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: start; }
+    .finale img { width: 84px; box-shadow: 0 0 0 5px var(--am-50); }
+    .f-1 { font-size: 18px; } .f-2 { font-size: 44px; margin-bottom: 6px; }
+    .finale .muted { font-size: 15px; }
   }
 </style>
 
@@ -207,11 +212,34 @@ const first = STORIES[0]
       const t = e.target as HTMLInputElement
       if (t.name !== 'story') return
       current = t
-      root.querySelectorAll<HTMLElement>('[data-story]').forEach(ol => { ol.hidden = ol.dataset.story !== t.value })
+      root.querySelectorAll<HTMLElement>('[data-story]').forEach(r => { r.hidden = r.dataset.story !== t.value })
       if (!typed) input.value = t.dataset.who!
       art.src = `/art/occ-${t.value}.webp`
       paint()
     })
     input.addEventListener('input', () => { typed = input.value.trim().length > 0; paint() })
+    /* Tap an hour to go to it; swipe and the hour lights up. */
+    root.querySelectorAll<HTMLElement>('.day-rail').forEach(rail => {
+      const track = rail.querySelector<HTMLElement>('[data-rail-track]')!
+      const hours = [...rail.querySelectorAll<HTMLButtonElement>('[data-hour]')]
+      const cards = [...track.children] as HTMLElement[]
+      const bar = hours[0]?.parentElement
+      const light = (k: number) => {
+        hours.forEach((h, i) => h.classList.toggle('on', i === k))
+        const h = hours[k]
+        if (h && bar) bar.scrollTo({ left: h.offsetLeft - (bar.clientWidth - h.offsetWidth) / 2, behavior: 'smooth' })
+      }
+      hours.forEach((h, k) => h.addEventListener('click', () => { track.scrollTo({ left: cards[k].offsetLeft - cards[0].offsetLeft, behavior: 'smooth' }); light(k) }))
+      let raf = 0
+      track.addEventListener('scroll', () => {
+        if (raf) return
+        raf = requestAnimationFrame(() => {
+          raf = 0
+          const max = track.scrollWidth - track.clientWidth
+          const k = track.scrollLeft >= max - 4 ? cards.length - 1 : cards.findIndex(c => c.offsetLeft - cards[0].offsetLeft + c.offsetWidth / 2 > track.scrollLeft)
+          if (k >= 0) light(k)
+        })
+      }, { passive: true })
+    })
   }
 </script>

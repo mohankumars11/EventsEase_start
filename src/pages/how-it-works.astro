@@ -10,6 +10,7 @@ import PageHero from '../components/PageHero.astro'
 import Icon from '../components/Icon.astro'
 import AppPhone from '../components/AppPhone.astro'
 import DownloadBand from '../components/DownloadBand.astro'
+import RailNav from '../components/RailNav.astro'
 import { HOST_FAQ } from '../data/site'
 const ROWS = [
   { host: ['Sends a request', 'Picks the occasion, answers a few questions. Free, and can be withdrawn any time before a master accepts.'], mid: ['Send', 'Asks only masters who fit the date, area and guests'], master: ['A request arrives', 'For them alone first, with the brief and a reply-by time — 30 min, 2 h or 6 h, depending on how soon the event is.'] },
@@ -33,15 +34,19 @@ const faq = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity:
         <p class="who mid">Sambramo</p>
         <p class="who master"><Icon name="Store" size={18} />The master</p>
       </div>
-      <ol class="rows">
+      <div class="rail rows-rail" data-rail>
+      <ol class="rows rail-track" data-rail-track>
         {ROWS.map((r, i) => (
-          <li class="r reveal">
+          <li class="r">
+            <span class="step-n">Step {i + 1}</span>
             <div class="side host"><span class="tag">Host</span><h3 class="h4">{r.host[0]}</h3><p>{r.host[1]}</p></div>
             <div class="mid"><span class="node"><Icon name={r.mid[0]} size={20} /></span><small>{r.mid[1]}</small></div>
             <div class="side master"><span class="tag">Master</span><h3 class="h4">{r.master[0]}</h3><p>{r.master[1]}</p></div>
           </li>
         ))}
       </ol>
+      <RailNav label="step" />
+      </div>
     </div>
   </section>
 
@@ -71,7 +76,9 @@ const faq = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity:
   .lane-h { display: grid; grid-template-columns: 1fr 200px 1fr; gap: 16px; margin-bottom: 18px; position: sticky; top: 68px; z-index: 5; padding: 12px 0; background: rgba(255, 255, 255, .94); }
   .who { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
   .who.host { color: var(--rose); } .who.master { color: var(--am); justify-content: flex-end; } .who.mid { justify-content: center; color: var(--ok-ink); letter-spacing: .1em; text-transform: uppercase; font-size: 12.5px; }
-  .rows { position: relative; display: grid; gap: 14px; }
+  /* Laptop: the three lanes, step under step. Phone: one step at a time, swiped. */
+  .rows.rail-track { position: relative; grid-auto-flow: row; grid-auto-columns: auto; gap: 14px; overflow: visible; padding: 0; margin: 0; }
+  .step-n { display: none; }
   .rows::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 3px; background: linear-gradient(180deg, var(--ok-tint), #BFE8D0, var(--ok-tint)); }
   .r { position: relative; display: grid; grid-template-columns: 1fr 200px 1fr; gap: 16px; align-items: center; }
   .side { padding: 20px 22px; border-radius: var(--r-lg); background: #fff; box-shadow: var(--lift); }
@@ -85,9 +92,13 @@ const faq = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity:
   .faqs { margin-top: 28px; }
   @media (max-width: 860px) {
     .lane-h { display: none; }
-    .rows::before { left: 24px; }
-    .r { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-left: 56px; }
-    .mid { position: absolute; left: 0; top: 0; justify-items: start; } .mid small { display: none; }
+    .rows.rail-track { grid-auto-flow: column; grid-auto-columns: 86%; gap: 12px; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter) 16px; scroll-padding-inline: var(--gutter); }
+    .rows::before { display: none; }
+    .r { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; padding: 16px; border-radius: var(--r-lg); background: linear-gradient(180deg, var(--ok-tint), #fff 40%); box-shadow: 0 0 0 1px #CDEFDB; }
+    .step-n { display: block; font-size: 12.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ok-ink); }
+    .mid { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; text-align: left; gap: 10px; }
+    .node { width: 40px; height: 40px; border-radius: 13px; box-shadow: 0 10px 18px -10px rgba(11, 107, 61, .8); }
+    .mid small { background: transparent; padding: 0; font-size: 13px; }
     .side.master { text-align: left; box-shadow: inset 4px 0 0 var(--am-300), var(--lift); }
     .tag { display: block; margin-bottom: 4px; } .host .tag { color: var(--rose); } .master .tag { color: var(--am); }
   }

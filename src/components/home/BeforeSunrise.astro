@@ -7,9 +7,10 @@
 import Icon from '../Icon.astro'
 import StoreButton from '../StoreButton.astro'
 import BookNow from '../BookNow.astro'
+import RailNav from '../RailNav.astro'
 import { artSrc, serviceArt } from '../../lib/data'
-interface Props { cta?: boolean }
-const { cta = true } = Astro.props
+interface Props { cta?: boolean; pane?: string }
+const { cta = true, pane } = Astro.props
 const DAWN = [
   ['3:45 am', 'catering_food', 'The cook lights the first stove.', 'Lunch for a whole family, from scratch, before anyone is awake.'],
   ['4:30 am', 'decoration_floral', 'The florist is at the flower market,', 'threading marigolds by torchlight for a hall across the city.'],
@@ -23,13 +24,14 @@ const OWED = [
   ['EyeOff', 'Their home and shop, never shown', 'Customers see them only on the trip to the event.'],
 ]
 ---
-<section class="section dawn" aria-labelledby="dawn-title">
+<section class="section dawn" id="dawn" aria-labelledby="dawn-title" data-pane={pane}>
   <div class="wrap">
     <div class="head center">
       <p class="eyebrow">Before sunrise</p>
       <h2 id="dawn-title" class="h2">Someone started on your celebration<br /><span class="hl">while you were still asleep.</span></h2>
     </div>
-    <ol class="scenes">
+    <div class="rail sc-rail" data-rail>
+    <ol class="scenes rail-track" data-rail-track>
       {DAWN.map(([t, svc, a, b], i) => (
         <li class="sc reveal" style={`--i:${i}`}>
           <img src={artSrc(serviceArt(svc))} alt="" width="120" height="120" loading="lazy" />
@@ -38,6 +40,8 @@ const OWED = [
         </li>
       ))}
     </ol>
+    <RailNav label="scene" />
+    </div>
     <div class="owed">
       <div class="owed-h">
         <p class="o-1">They deserve better than</p>
@@ -54,25 +58,24 @@ const OWED = [
 <style>
   /* Pre-dawn, in the splash's light amethyst — light, never a dark band. */
   .dawn { background: linear-gradient(180deg, #F0E8FF 0%, #F8F4FF 50%, #FFFFFF 100%); overflow: clip; }
-  .scenes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .sc-rail { --rail-col: calc((100% - 3 * 16px) / 4); --rail-gap: 16px; }
   .sc { display: grid; gap: 8px; align-content: start; padding: 22px; border-radius: var(--r-lg); background: rgba(255, 255, 255, .86); box-shadow: 0 0 0 1px rgba(228, 214, 255, .8), 0 24px 44px -34px rgba(43, 14, 102, .55); }
   .sc img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 5px #F4EEFF; margin-bottom: 4px; }
   .sc time { font-size: 14px; color: var(--am); }
   .sc p { font-size: 16px; color: var(--ink-2); line-height: 1.5; }
   .sc b { color: var(--ink); font-weight: 800; }
-  .owed { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 56px); align-items: center; margin-top: clamp(40px, 6vw, 72px); padding: clamp(24px, 3.6vw, 44px); border-radius: var(--r-xl); background: #fff; box-shadow: 0 0 0 1px var(--am-200), 0 36px 70px -50px rgba(91, 33, 168, .55); }
+  .owed { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: clamp(20px, 3.4vw, 44px); align-items: center; margin-top: clamp(20px, 3vw, 36px); padding: clamp(20px, 3vw, 36px); border-radius: var(--r-xl); background: #fff; box-shadow: 0 0 0 1px var(--am-200), 0 36px 70px -50px rgba(91, 33, 168, .55); }
   .o-1 { font-size: clamp(22px, 2.6vw, 32px); font-weight: 800; letter-spacing: -0.01em; }
   .o-2 { font-size: clamp(30px, 3.8vw, 48px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; margin: 6px 0 14px; }
-  .owed-l { display: grid; gap: 10px; }
+  .owed-l { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .owed-l li { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border-radius: var(--r); background: var(--am-50); }
   .owed-l .disc { width: 42px; height: 42px; border-radius: 13px; background: #fff; color: var(--am); }
   .owed-l b { display: block; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; } .owed-l small { display: block; font-size: 14px; color: var(--ink-2); }
   .dawn-cta { justify-content: center; margin-top: 32px; }
-  @media (max-width: 1020px) { .scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .owed { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1020px) { .sc-rail { --rail-col: calc((100% - 16px) / 2); } .owed { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 560px) {
-    .scenes { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding: 4px 16px 20px; scrollbar-width: none; }
-    .scenes::-webkit-scrollbar { display: none; }
-    .sc { flex: 0 0 78%; scroll-snap-align: center; }
+    .sc-rail { --rail-col: 78%; }
+    .owed-l { grid-template-columns: minmax(0, 1fr); gap: 8px; } .owed-l li { padding: 12px; }
     .dawn-cta { display: grid; } .dawn-cta :global(.btn) { width: 100%; }
   }
 </style>

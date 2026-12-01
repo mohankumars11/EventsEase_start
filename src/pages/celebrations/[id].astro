@@ -23,21 +23,34 @@ const svc = (id: string) => SERVICE[id]
   <PageHero eyebrow={`${c.occasions.length} occasions`} title={c.label} lede={`${c.line}. Pick one in the app and the plan is already drafted — the services below are what Sambramo suggests for each, and you can change every one.`}
     art={categoryArt(c.id)} crumbs={[{ href: '/celebrations', label: 'Celebrations' }, { href: `/celebrations/${c.id}`, label: c.short }]} />
 
-  <div class="wrap list">
-    {occ.map(o => {
+  <div class="wrap find-row">
+    <label class="find">
+      <Icon name="Search" size={19} />
+      <span class="sr">Find an occasion</span>
+      <input type="search" placeholder={`Find one of ${occ.length} — try “${occ[1]?.name ?? occ[0].name}”`} autocomplete="off" data-occ-q />
+    </label>
+    <p class="find-k">Tap an occasion to see what Sambramo plans for it.</p>
+  </div>
+  <div class="wrap list" data-occ-list>
+    {occ.map((o, k) => {
       const a = occasionArt(o.id)
+      const must = o.must.filter(svc), often = o.often.filter(svc)
       return (
-        <article class="o card" id={o.id} style={`--tone:${c.tone}`}>
-          {a ? <img src={artSrc(a)} alt="" width="120" height="120" loading="lazy" /> : <span class="o-mono" aria-hidden="true"><img src={pictoSrc(o.sig)} alt="" width="80" height="80" loading="lazy" /></span>}
+        <details class="o fold smooth" id={o.id} style={`--tone:${c.tone}`} data-occ={o.name.toLowerCase()}>
+          <summary>
+            {a ? <img src={artSrc(a)} alt="" width="120" height="120" loading="lazy" /> : <span class="o-mono" aria-hidden="true"><img src={pictoSrc(o.sig)} alt="" width="80" height="80" loading="lazy" /></span>}
+            <span class="o-t"><h2 class="h4">{o.name}</h2><small>{must.length} planned{often.length > 0 && ` · ${often.length} often added`}</small></span>
+            <span class="fold-x" aria-hidden="true"></span>
+          </summary>
           <div class="o-body">
-            <h2 class="h4">{o.name}</h2>
             {o.must.length > 0 && <p class="o-k">Planned for you</p>}
             <ul class="o-svc">{o.must.filter(svc).map(id => <li><a href={`/services/${svc(id).slug}`}><span set:html={svc(id).icon} />{svc(id).label}</a></li>)}</ul>
             {o.often.length > 0 && <><p class="o-k soft">Often added</p><ul class="o-svc soft">{o.often.filter(svc).map(id => <li><a href={`/services/${svc(id).slug}`}><span set:html={svc(id).icon} />{svc(id).label}</a></li>)}</ul></>}
           </div>
-        </article>
+        </details>
       )
     })}
+    <p class="none" data-occ-none hidden>Nothing here by that name — every occasion is in <a href="/celebrations">all celebrations</a>.</p>
   </div>
 
   <div class="wrap nextc">
@@ -50,26 +63,61 @@ const svc = (id: string) => SERVICE[id]
   <DownloadBand title={`Plan your ${c.short.toLowerCase()} in the Sambramo app.`} />
 </Base>
 <style>
-  .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding-block: clamp(36px, 5vw, 64px) 24px; }
-  .o { display: flex; gap: 18px; padding: 20px; scroll-margin-top: 90px; }
+  .find-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: clamp(24px, 3.4vw, 40px); }
+  .find { flex: 1 1 340px; max-width: 520px; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1.5px var(--line-2); color: var(--ink-3); }
+  .find:focus-within { box-shadow: 0 0 0 2px var(--am); }
+  .find input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); background: transparent; }
+  .find-k { font-size: 14px; font-weight: 700; color: var(--ink-3); }
+  /* Every occasion is one row; open it for its plan. Two columns on a laptop. */
+  .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; padding-block: 18px 24px; }
+  .o { scroll-margin-top: 90px; }
+  details.o + details.o { margin-top: 0; }
   .o:target { box-shadow: 0 0 0 2.5px var(--am), var(--lift-2); }
-  .o img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 5px var(--tone); }
-  .o-mono { width: 96px; height: 96px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--tone); color: #2E1A4F; font-size: 38px; font-weight: 800; }
+  .o > summary { gap: 14px; padding: 12px 16px 12px 12px; }
+  .o summary img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 4px var(--tone); }
+  .o-mono { width: 52px; height: 52px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--tone); }
   /* Until an occasion has its own picture, the app shows its trade's pictogram (data/art.js). */
-  .o-mono img { width: 70%; height: 70%; border-radius: 0; box-shadow: none; object-fit: contain; }
-  .o-body { min-width: 0; flex: 1; }
-  .o .h4 { font-size: 19px; }
-  .o-k { margin-top: 10px; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ok-ink); }
-  .o-k.soft { color: var(--ink-3); }
+  .o-mono img { width: 70% !important; height: 70% !important; border-radius: 0 !important; box-shadow: none !important; object-fit: contain; }
+  .o-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .o-t .h4 { font-size: 17px; line-height: 1.25; }
+  .o-t small { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+  .o-body { padding: 0 16px 16px 78px; }
+  .o-k { margin-top: 4px; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ok-ink); }
+  .o-k.soft { margin-top: 10px; color: var(--ink-3); }
   .o-svc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .o-svc a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; font-size: 13.5px; font-weight: 800; background: var(--ok-tint); color: var(--ok-ink); }
   .o-svc a span { display: grid; } .o-svc :global(svg) { width: 15px; height: 15px; }
   .o-svc.soft a { background: #fff; color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--line-2); font-weight: 700; }
   .o-svc a:hover { box-shadow: inset 0 0 0 1.5px currentColor; }
+  .list[data-searching] .o:not(.hit) { display: none; }
+  .none { grid-column: 1 / -1; padding: 20px; border-radius: 16px; text-align: center; font-weight: 700; color: var(--ink-2); background: var(--am-50); }
+  .none a { color: var(--am); text-decoration: underline; }
   .nextc { padding-bottom: 8px; }
   .nx { display: flex; align-items: center; gap: 16px; padding: 16px 22px; color: var(--am); }
   .nx img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
   .nx span { flex: 1; } .nx small { display: block; font-size: 13px; font-weight: 700; color: var(--ink-3); } .nx b { font-size: 19px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
-  @media (max-width: 860px) { .list { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 480px) { .o { flex-direction: column; } .o img, .o-mono { width: 72px; height: 72px; } }
+  @media (max-width: 860px) { .list { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+  @media (max-width: 480px) { .o-body { padding-left: 16px; } .find-k { display: none; } .o summary img, .o-mono { width: 46px; height: 46px; } }
 </style>
+
+<script>
+  /* Type to narrow the list; a match opens so its plan shows at once. */
+  const list = document.querySelector<HTMLElement>('[data-occ-list]')
+  const q = document.querySelector<HTMLInputElement>('[data-occ-q]')
+  if (list && q) {
+    const rows = [...list.querySelectorAll<HTMLDetailsElement>('[data-occ]')]
+    const none = list.querySelector<HTMLElement>('[data-occ-none]')
+    q.addEventListener('input', () => {
+      const t = q.value.trim().toLowerCase()
+      if (!t) { delete list.dataset.searching; rows.forEach(r => r.classList.remove('hit')); if (none) none.hidden = true; return }
+      list.dataset.searching = ''
+      let n = 0
+      rows.forEach(r => { const hit = r.dataset.occ!.includes(t); r.classList.toggle('hit', hit); if (hit) n++ })
+      if (n <= 3) rows.forEach(r => { if (r.classList.contains('hit')) r.open = true })
+      if (none) none.hidden = n > 0
+    })
+  }
+  /* Arriving on #an-occasion opens it. */
+  const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)))
+  if (target instanceof HTMLDetailsElement) target.open = true
+</script>

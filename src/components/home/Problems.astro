@@ -9,15 +9,16 @@
  * :has() is missing, both sets simply show, one after the other.
  */
 import Icon from '../Icon.astro'
+import RailNav from '../RailNav.astro'
 import { HOST_PROBLEMS, PARTNER_PROBLEMS, type Problem } from '../../data/site'
 import { app } from '../../lib/data'
-interface Props { only?: 'host' | 'partner'; heading?: boolean }
-const { only, heading = true } = Astro.props
+interface Props { only?: 'host' | 'partner'; heading?: boolean; pane?: string }
+const { only, heading = true, pane } = Astro.props
 const sets: [string, string, Problem[]][] = [['host', 'Hosting a celebration', HOST_PROBLEMS], ['partner', 'Running an event business', PARTNER_PROBLEMS]].filter(([k]) => !only || k === only) as any
 const ladder = app.ladder.slice(2, 6)
 const pct = (s: string) => Number((s.match(/(\d+)%/) ?? [0, 0])[1])
 ---
-<section class="section ps" id="problems" aria-labelledby="ps-title">
+<section class="section ps" id="problems" aria-labelledby="ps-title" data-pane={pane}>
   <div class="wrap">
     {heading && (
       <div class="head center">
@@ -41,8 +42,8 @@ const pct = (s: string) => Number((s.match(/(\d+)%/) ?? [0, 0])[1])
     {sets.map(([key, label, list]) => (
       <div class:list={['panel', `panel-${key}`]} data-panel={key}>
         {sets.length > 1 && <h3 class="panel-title">{label}</h3>}
-        <p class="swipe" aria-hidden="true">Swipe through all six →</p>
-        <ol class="cards">
+        <div class="rail ps-rail" data-rail>
+        <ol class="cards rail-track" data-rail-track>
           {list.map((p, i) => (
             <li class="pcard reveal">
               <div class="pain">
@@ -78,13 +79,15 @@ const pct = (s: string) => Number((s.match(/(\d+)%/) ?? [0, 0])[1])
             </li>
           ))}
         </ol>
+        <RailNav label="problem" />
+        </div>
       </div>
     ))}
   </div>
 </section>
 
 <style>
-  .aud { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: min(440px, 100%); margin: 0 auto clamp(32px, 4vw, 48px); padding: 5px; border-radius: 18px; background: var(--am-50); box-shadow: inset 0 0 0 1px var(--am-200); }
+  .aud { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: min(440px, 100%); margin: 0 auto clamp(20px, 3vw, 32px); padding: 5px; border-radius: 18px; background: var(--am-50); box-shadow: inset 0 0 0 1px var(--am-200); }
   .aud input { position: absolute; opacity: 0; pointer-events: none; }
   .aud label { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 14px; font-weight: 800; font-size: 15.5px; color: var(--am-ink); cursor: pointer; transition: color .3s; }
   .aud-pill { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); border-radius: 14px; background: #fff; box-shadow: 0 8px 20px -12px rgba(43, 14, 102, .6), 0 0 0 1px var(--am-200); transition: translate .45s var(--spring); }
@@ -98,7 +101,8 @@ const pct = (s: string) => Number((s.match(/(\d+)%/) ?? [0, 0])[1])
     .ps:has(.aud) .panel + .panel { margin-top: 0; }
   }
 
-  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 22px); }
+  .ps-rail { --rail-col: clamp(280px, calc((100% - 2 * 20px) / 3), 400px); --rail-gap: clamp(14px, 1.8vw, 20px); }
+  .cards > li { height: 100%; }
   .pcard { display: flex; flex-direction: column; border-radius: var(--r-lg); background: #fff; box-shadow: var(--lift); overflow: hidden; }
   .pain { position: relative; padding: 22px 22px 20px; background: linear-gradient(180deg, #FBF9FC, #F6F3F8); }
   .pain::after { content: ''; position: absolute; left: 22px; right: 22px; bottom: -1px; height: 2px; background: repeating-linear-gradient(90deg, var(--line-2) 0 8px, transparent 8px 14px); }
@@ -172,14 +176,6 @@ const pct = (s: string) => Number((s.match(/(\d+)%/) ?? [0, 0])[1])
   .wheel i:nth-child(1) { transform: rotate(0deg) translateY(-17px); } .wheel i:nth-child(2) { transform: rotate(72deg) translateY(-17px); } .wheel i:nth-child(3) { transform: rotate(144deg) translateY(-17px); } .wheel i:nth-child(4) { transform: rotate(216deg) translateY(-17px); } .wheel i:nth-child(5) { transform: rotate(288deg) translateY(-17px); }
   .wheel i.you { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-tint); }
 
-  @media (max-width: 1020px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .swipe { display: none; }
-  /* On a phone, six tall cards become one swipe row: the page stays short
-     and each problem still gets the whole screen width it needs. */
-  @media (max-width: 660px) {
-    .swipe { display: block; margin: -12px 0 12px; font-size: 13px; font-weight: 800; color: var(--ink-3); text-align: right; }
-    .cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-inline: -16px; padding: 4px 16px 20px; scrollbar-width: none; }
-    .cards::-webkit-scrollbar { display: none; }
-    .cards > li { flex: 0 0 86%; scroll-snap-align: center; }
-  }
+  @media (max-width: 1020px) { .ps-rail { --rail-col: calc((100% - 16px) / 2); } }
+  @media (max-width: 660px) { .ps-rail { --rail-col: 86%; } }
 </style>

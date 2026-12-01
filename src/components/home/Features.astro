@@ -9,36 +9,46 @@ import { artSrc } from '../../lib/data'
       <p class="eyebrow">More than booking</p>
       <h2 id="feats-title" class="h2">Everything around the day,<br /><span class="hl">already in your pocket.</span></h2>
     </div>
-    <ul class="bento">
-      {FEATURES.map((f, i) => (
-        <li class:list={['feat', 'card', 'reveal', `f-${f.id}`]}>
-          <img src={artSrc(f.art)} alt="" width="220" height="220" loading="lazy" />
-          <div class="ft"><h3 class="h4">{f.title}</h3><p>{f.body}</p></div>
-        </li>
-      ))}
-    </ul>
+    <div class="fx" data-tabs>
+      <div class="seg fit fx-seg" aria-label="Features">
+        {FEATURES.map((f, i) => (
+          <button type="button" data-tab={f.id} aria-selected={i === 0 ? 'true' : 'false'}>
+            <img src={artSrc(f.art)} alt="" width="40" height="40" loading="lazy" /><span>{f.title}</span>
+          </button>
+        ))}
+      </div>
+      <div class="fx-panes">
+        {FEATURES.map(f => (
+          <article class:list={['feat', 'card', `f-${f.id}`]} data-pane={f.id}>
+            <img src={artSrc(f.art)} alt="" width="220" height="220" loading="lazy" />
+            <div class="ft"><h3 class="h4">{f.title}</h3><p>{f.body}</p></div>
+          </article>
+        ))}
+      </div>
+    </div>
   </div>
 </section>
 <style>
-  .bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
-  .feat { position: relative; padding: 26px; overflow: hidden; display: flex; flex-direction: column; min-height: 300px; grid-column: span 2; }
-  .feat img { width: 150px; height: 150px; object-fit: contain; margin: -6px 0 10px -8px; transition: scale .6s var(--spring), rotate .6s var(--spring); }
-  .feat:hover img { scale: 1.06; rotate: -3deg; }
-  .feat h3 { font-size: 20px; letter-spacing: -0.01em; }
-  .feat p { margin-top: 8px; color: var(--ink-2); font-size: 15.5px; }
-  .f-invites, .f-menu { grid-column: span 4; flex-direction: row; gap: 20px; align-items: center; }
-  .f-track, .f-sambu { grid-column: span 3; }
-  .f-invites img, .f-menu img { width: 190px; height: 190px; margin: 0; flex: none; }
-  .f-invites .ft, .f-menu .ft { flex: 1; }
-  .f-invites img, .f-menu img { mix-blend-mode: multiply; }
-  .f-invites { background: linear-gradient(135deg, #FFF5F7, #fff 60%); }
-  .f-menu { background: linear-gradient(135deg, #FFF7EA, #fff 60%); }
-  .f-sambu img { width: 120px; height: 160px; }
-  @media (max-width: 980px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .feat, .f-invites, .f-menu, .f-track, .f-sambu { grid-column: span 1; flex-direction: column; align-items: flex-start; } .f-invites img, .f-menu img { width: 150px; height: 150px; } }
-  @media (max-width: 600px) {
-    .bento { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-inline: -16px; padding: 4px 16px 20px; scrollbar-width: none; }
-    .bento::-webkit-scrollbar { display: none; }
-    .feat { flex: 0 0 80%; scroll-snap-align: center; min-height: 0; }
-    .feat img, .f-invites img, .f-menu img { width: 120px; height: 120px; }
+  .fx { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: clamp(16px, 2.4vw, 28px); align-items: stretch; }
+  .fx-seg { display: grid; width: 100%; gap: 4px; align-content: start; padding: 6px; }
+  .fx-seg button { justify-content: flex-start; gap: 12px; min-height: 56px; padding: 6px 14px 6px 8px; text-align: left; white-space: normal; font-size: 15px; line-height: 1.25; }
+  .fx-seg img { width: 40px; height: 40px; flex: none; border-radius: 50%; object-fit: cover; background: #fff; }
+  .fx-panes { display: grid; min-width: 0; }
+  .feat { position: relative; display: flex; gap: clamp(16px, 3vw, 36px); align-items: center; padding: clamp(22px, 3.4vw, 44px); overflow: hidden; background: linear-gradient(135deg, var(--am-50), #fff 65%); }
+  .feat img { width: clamp(150px, 18vw, 230px); height: auto; aspect-ratio: 1; object-fit: contain; flex: none; mix-blend-mode: multiply; }
+  .feat h3 { font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -0.01em; }
+  .feat p { margin-top: 10px; color: var(--ink-2); font-size: clamp(15.5px, 1.4vw, 17.5px); max-width: 44ch; }
+  .f-invites { background: linear-gradient(135deg, #FFF5F7, #fff 65%); }
+  .f-menu { background: linear-gradient(135deg, #FFF7EA, #fff 65%); }
+  /* Phone: the titles become one row of chips above the card. */
+  @media (max-width: 860px) {
+    .fx { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .fx-seg { display: flex; width: auto; margin-inline: calc(var(--gutter) * -1); padding: 0 var(--gutter) 4px; border-radius: 0; background: transparent; box-shadow: none; }
+    .fx-seg button { flex: none; min-height: 48px; white-space: nowrap; font-size: 14px; background: var(--am-50); box-shadow: inset 0 0 0 1px var(--am-200); padding-right: 14px; }
+    .fx-seg button[aria-selected='true'] { background: var(--splash); }
+    .fx-seg img { width: 32px; height: 32px; }
+    .feat { flex-direction: row; align-items: center; padding: 18px; gap: 14px; }
+    .feat img { width: 104px; }
+    .feat h3 { font-size: 19px; } .feat p { font-size: 15px; margin-top: 6px; }
   }
 </style>

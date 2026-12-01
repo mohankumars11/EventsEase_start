@@ -13,7 +13,7 @@ import app from './app.json'
 
 export const SITE = {
   name: 'Sambramo',
-  url: 'https://sambramo.com',
+  url: 'https://sambramo.in',
   tagline: 'Event Booking Done In Minutes',
   city: 'Bengaluru',
   description:

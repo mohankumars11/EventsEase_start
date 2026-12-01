@@ -3,11 +3,14 @@
 import Icon from '../Icon.astro'
 import StoreButton from '../StoreButton.astro'
 import BookNow from '../BookNow.astro'
+import RailNav from '../RailNav.astro'
 import { PARTNER_STEPS } from '../../data/site'
 import { SERVICES, artSrc, serviceArt } from '../../lib/data'
+interface Props { pane?: string }
+const { pane } = Astro.props
 const faces = ['priest_rituals', 'catering_food', 'decoration_floral', 'dj_music', 'bridal_makeup_hair', 'videography', 'mehendi_artist', 'passenger_transport']
 ---
-<section class="section pband" id="partners" aria-labelledby="pband-title">
+<section class="section pband" id="partners" aria-labelledby="pband-title" data-pane={pane}>
   <div class="wrap">
     <div class="pb card">
       <div class="pb-copy">
@@ -22,9 +25,12 @@ const faces = ['priest_rituals', 'catering_food', 'decoration_floral', 'dj_music
       <div class="pb-faces" aria-hidden="true">
         {faces.map((id, i) => <img src={artSrc(serviceArt(id))} alt="" width="120" height="120" loading="lazy" style={`--i:${i}`} />)}
       </div>
-      <ol class="pb-steps">
-        {PARTNER_STEPS.map(s => <li><span class="n">{s.n}</span><b>{s.title}</b><small>{s.body}</small></li>)}
-      </ol>
+      <div class="rail pb-rail" data-rail>
+        <ol class="pb-steps rail-track" data-rail-track>
+          {PARTNER_STEPS.map(s => <li><span class="n">{s.n}</span><b>{s.title}</b><small>{s.body}</small></li>)}
+        </ol>
+        <RailNav label="step" />
+      </div>
     </div>
   </div>
 </section>
@@ -36,11 +42,18 @@ const faces = ['priest_rituals', 'catering_food', 'decoration_floral', 'dj_music
   .pb-faces { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-content: center; }
   .pb-faces img { width: 100%; aspect-ratio: 1; height: auto; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 0 4px #fff, 0 16px 28px -18px rgba(43, 14, 102, .6); animation: bob 6s ease-in-out infinite; animation-delay: calc(var(--i) * -.7s); }
   .pb-faces img:nth-child(even) { translate: 0 18px; }
-  .pb-steps { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 8px; counter-reset: s; }
-  .pb-steps li { display: grid; align-content: start; gap: 4px; padding: 18px; border-radius: var(--r); background: rgba(255, 255, 255, .86); box-shadow: 0 0 0 1px var(--am-200); }
+  .pb-rail { grid-column: 1 / -1; --rail-col: calc((100% - 4 * 12px) / 5); --rail-gap: 12px; }
+  .pb-steps li { height: 100%; display: grid; align-content: start; gap: 4px; padding: 18px; border-radius: var(--r); background: rgba(255, 255, 255, .86); box-shadow: 0 0 0 1px var(--am-200); }
   .pb-steps .n { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--am); color: #fff; font-weight: 800; font-size: 14px; margin-bottom: 6px; }
   .pb-steps b { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
   .pb-steps small { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
-  @media (max-width: 1020px) { .pb { grid-template-columns: minmax(0, 1fr); } .pb-faces { grid-template-columns: repeat(8, 1fr); } .pb-faces img:nth-child(even) { translate: 0 10px; } .pb-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .pb-faces { grid-template-columns: repeat(4, 1fr); } .pb-steps { grid-template-columns: minmax(0, 1fr); } .pb-cta { display: grid; } .pb-cta :global(.btn) { width: 100%; } }
+  @media (max-width: 1020px) { .pb { grid-template-columns: minmax(0, 1fr); } .pb-faces { grid-template-columns: repeat(8, 1fr); } .pb-faces img:nth-child(even) { translate: 0 10px; } .pb-rail { --rail-col: calc((100% - 12px) / 2); } }
+  @media (max-width: 560px) {
+    .pb { padding: 20px; gap: 16px; }
+    .pb-faces { grid-template-columns: repeat(8, 1fr); gap: 0; margin-inline: 4px; }
+    .pb-faces img { margin-left: -6px; box-shadow: 0 0 0 3px #fff, 0 10px 18px -12px rgba(43, 14, 102, .6); }
+    .pb-faces img:nth-child(even) { translate: 0 6px; }
+    .pb-rail { --rail-col: 78%; }
+    .pb-cta { display: grid; margin-top: 20px; } .pb-cta :global(.btn) { width: 100%; }
+  }
 </style>

@@ -9,19 +9,25 @@ import Icon from '../Icon.astro'
 import PaySecure from '../PaySecure.astro'
 import { app } from '../../lib/data'
 import { PROMISES } from '../../data/site'
+import RailNav from '../RailNav.astro'
 interface Props { promises?: boolean }
 const { promises = true } = Astro.props
 const tone = (k: number) => (k < 2 ? 'g' : k < 4 ? 'a' : 's')
 const FLOW = [['Wallet', 'You pay', 'After a master accepts — token, advance or full'], ['ShieldCheck', 'Sambramo holds it', 'Not the master. Not a stranger’s UPI.'], ['PartyPopper', 'Your event happens', 'They arrive, they deliver, you celebrate'], ['HandCoins', 'The master is paid', 'Released after the event, usually within a day']]
 ---
 <section class="section escrow" id="money" aria-labelledby="escrow-title">
-  <div class="wrap">
+  <div class="wrap" data-tabs="phone">
     <div class="head">
       <p class="eyebrow">Your money, held safely</p>
       <h2 id="escrow-title" class="h2">You never pay a stranger.<br /><span class="hl">You pay Sambramo — and we wait.</span></h2>
     </div>
+    <div class="seg fit esc-seg" aria-label="Show">
+      <button type="button" data-tab="held" aria-selected="true"><Icon name="ShieldCheck" size={18} />How it’s held</button>
+      <button type="button" data-tab="cancel" aria-selected="false"><Icon name="RotateCcw" size={18} />If you cancel</button>
+      {promises && <button type="button" data-tab="promise" aria-selected="false"><Icon name="BadgeCheck" size={18} />Promises</button>}
+    </div>
     <div class="esc-grid">
-      <div class="flow reveal">
+      <div class="flow reveal" data-pane="held">
         <ol>
           {FLOW.map(([ic, t, d], k) => (
             <li style={`--k:${k}`}>
@@ -32,7 +38,7 @@ const FLOW = [['Wallet', 'You pay', 'After a master accepts — token, advance o
         </ol>
         <div class="flow-k"><PaySecure variant="mini" /></div>
       </div>
-      <div class="ladder card reveal">
+      <div class="ladder card reveal" data-pane="cancel">
         <p class="h4">If you cancel</p>
         <p class="small muted">From the app’s cancellation policy — the same table every screen quotes.</p>
         <ol>
@@ -50,16 +56,19 @@ const FLOW = [['Wallet', 'You pay', 'After a master accepts — token, advance o
       </div>
     </div>
     {promises && (
-      <ul class="promises">
-        {PROMISES.map(p => <li class="reveal"><span class="disc"><Icon name={p.icon} /></span><span><b>{p.title}</b><small>{p.body}</small></span></li>)}
-      </ul>
+      <div class="rail pr-rail" data-pane="promise" data-rail>
+        <ul class="promises rail-track" data-rail-track>
+          {PROMISES.map(p => <li><span class="disc"><Icon name={p.icon} /></span><span><b>{p.title}</b><small>{p.body}</small></span></li>)}
+        </ul>
+        <RailNav label="promise" />
+      </div>
     )}
   </div>
 </section>
 <style>
   .esc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(14px, 2vw, 24px); align-items: stretch; }
   .flow { padding: clamp(24px, 3vw, 36px); border-radius: var(--r-xl); background: linear-gradient(160deg, #EFFBF4 0%, var(--ok-tint) 100%); box-shadow: inset 0 0 0 1px #CDEFDB; display: flex; flex-direction: column; }
-  .flow ol { position: relative; display: grid; gap: 22px; }
+  .flow ol { position: relative; display: grid; gap: 18px; }
   .flow ol::before { content: ''; position: absolute; left: 25px; top: 20px; bottom: 20px; width: 3px; border-radius: 3px; background: #CDEFDB; }
   .flow li { position: relative; display: flex; gap: 16px; align-items: center; }
   .node { position: relative; z-index: 1; width: 52px; height: 52px; border-radius: 17px; display: grid; place-items: center; flex: none; background: #fff; color: var(--ok-ink); box-shadow: 0 0 0 1px #CDEFDB; animation: node 6s infinite both; animation-delay: calc(var(--k) * 1.2s); }
@@ -79,13 +88,23 @@ const FLOW = [['Wallet', 'You pay', 'After a master accepts — token, advance o
   .ok-line { display: flex; gap: 8px; align-items: flex-start; margin-top: 18px; padding: 12px 14px; border-radius: 14px; background: var(--ok-tint); color: #0B4F2A; font-size: 14px; font-weight: 700; }
   .ok-line :global(svg) { flex: none; margin-top: 2px; }
   .ladder .btn-ghost { margin-top: 10px; padding-left: 0; }
-  .promises { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: clamp(28px, 4vw, 48px); }
+  .pr-rail { --rail-col: calc((100% - 2 * 12px) / 3); --rail-gap: 12px; margin-top: clamp(16px, 2.4vw, 24px); }
+  .promises > li { height: 100%; }
+  .esc-seg { width: 100%; margin-bottom: 14px; }
+  .esc-seg button { flex: 1; padding: 0 8px; gap: 6px; font-size: 13.5px; }
+  .esc-seg button svg { width: 16px; height: 16px; }
   .promises li { display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: var(--r); background: #fff; box-shadow: var(--hair); }
   .promises .disc { background: var(--am-50); color: var(--am); }
   .promises li:nth-child(3n + 2) .disc { background: var(--ok-tint); color: var(--ok-ink); }
   .promises li:nth-child(3n) .disc { background: var(--rose-tint); color: var(--rose); }
   .promises b { display: block; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
   .promises small { display: block; margin-top: 2px; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
-  @media (max-width: 900px) { .esc-grid { grid-template-columns: minmax(0, 1fr); } .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .promises { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 900px) { .esc-grid { grid-template-columns: minmax(0, 1fr); } .pr-rail { --rail-col: calc((100% - 12px) / 2); } }
+  /* Phone: the promises are their own tab, listed — no sideways swipe inside a tab. */
+  @media (max-width: 720px) {
+    .esc-grid { gap: 0; }
+    .pr-rail { margin-top: 0; }
+    .promises.rail-track { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); gap: 8px; overflow: visible; margin: 0; padding: 0; }
+    .promises li { padding: 14px; }
+  }
 </style>

@@ -9,6 +9,7 @@ import Base from '../layouts/Base.astro'
 import PageHero from '../components/PageHero.astro'
 import Icon from '../components/Icon.astro'
 import DownloadBand from '../components/DownloadBand.astro'
+import RailNav from '../components/RailNav.astro'
 import { app } from '../lib/data'
 const pol = (app.policies as any).cancellation
 const sec = (re: RegExp) => pol.sections.find((s: any) => re.test(s.h))
@@ -33,7 +34,14 @@ const resched = sec(/rescheduling/i)
         <p class="eyebrow">What happens to my money?</p>
         <h2 id="pick-title" class="h2">Pick what happened.<br /><span class="hl">See what comes back.</span></h2>
       </div>
-      <div class="pick">
+      <div class="pick" data-pick>
+        <label class="sel" hidden>
+          <span class="sel-k">What happened?</span>
+          <select data-sit aria-label="What happened?">
+            {SIT.map((s, i) => <option value={s.id} selected={i === 0}>{s.q}</option>)}
+          </select>
+          <Icon name="ChevronDown" size={20} class="sel-chev" />
+        </label>
         <fieldset class="qs">
           <legend class="sr">Your situation</legend>
           {SIT.map((s, i) => (
@@ -57,20 +65,27 @@ const resched = sec(/rescheduling/i)
   <section class="section-tight when" aria-labelledby="when-title">
     <div class="wrap">
       <h2 id="when-title" class="h3">When the money reaches you</h2>
-      <ol class="tl">
+      <div class="rail tl-rail" data-rail>
+      <ol class="tl rail-track" data-rail-track>
         <li><span class="disc"><Icon name="CheckCircle2" /></span><b>Approved</b><small>The time you tap Cancel is the time we use</small></li>
         <li><span class="disc"><Icon name="Send" /></span><b>Within 3 working days</b><small>The refund is initiated</small></li>
         <li><span class="disc"><Icon name="Landmark" /></span><b>5–7 working days</b><small>It reaches your UPI, card, bank or wallet</small></li>
         <li><span class="disc"><Icon name="Zap" /></span><b>Credit: at once</b><small>SAMBRAMO credit is instant, for 12 months</small></li>
       </ol>
-      {how && <div class="prose">{how.p.map((t: string) => <p>{t}</p>)}</div>}
+      <RailNav label="step" />
+      </div>
+      {how && <details class="fold how"><summary>In detail: how and when refunds are paid<span class="fold-x" aria-hidden="true"></span></summary><div class="fold-body prose">{how.p.map((t: string) => <p>{t}</p>)}</div></details>}
     </div>
   </section>
 
   <section class="section-tight" aria-labelledby="nv-title">
-    <div class="wrap two">
-      {never && <article class="card box"><p class="eyebrow">Good to know</p><h2 id="nv-title" class="h3">{never.h.replace(/^\d+\.\s*/, '')}</h2><ul class="dots">{never.p.map((t: string) => <li>{t}</li>)}</ul></article>}
-      {resched && <article class="card box"><p class="eyebrow">Instead of cancelling</p><h2 class="h3">{resched.h.replace(/^\d+\.\s*/, '')}</h2><ul class="dots">{resched.p.map((t: string) => <li>{t}</li>)}</ul></article>}
+    <div class="wrap two" data-tabs="phone">
+      <div class="seg fit two-seg" aria-label="Show">
+        {never && <button type="button" data-tab="never" aria-selected="true">Good to know</button>}
+        {resched && <button type="button" data-tab="resched" aria-selected={never ? 'false' : 'true'}>Instead of cancelling</button>}
+      </div>
+      {never && <article class="card box" data-pane="never"><p class="eyebrow">Good to know</p><h2 id="nv-title" class="h3">{never.h.replace(/^\d+\.\s*/, '')}</h2><ul class="dots">{never.p.map((t: string) => <li>{t}</li>)}</ul></article>}
+      {resched && <article class="card box" data-pane="resched"><p class="eyebrow">Instead of cancelling</p><h2 class="h3">{resched.h.replace(/^\d+\.\s*/, '')}</h2><ul class="dots">{resched.p.map((t: string) => <li>{t}</li>)}</ul></article>}
     </div>
     <div class="wrap more">
       <a class="btn btn-soft" href="/legal/cancellation"><Icon name="FileText" size={18} />Read the full Cancellation &amp; refunds policy</a>
@@ -102,7 +117,16 @@ const resched = sec(/rescheduling/i)
     .pick:has(input[value='master']:checked) [data-a='master'], .pick:has(input[value='day']:checked) [data-a='day'], .pick:has(input[value='force']:checked) [data-a='force'] { display: block; animation: reveal-scale .35s var(--ease) both; }
   }
   .when { background: linear-gradient(180deg, #fff, var(--ok-tint) 50%, #fff); }
-  .tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 20px; }
+  .tl-rail { --rail-col: calc((100% - 3 * 12px) / 4); --rail-gap: 12px; margin: 16px 0 12px; }
+  .tl li { height: 100%; }
+  .how { margin-top: 6px; } .how > summary { font-size: 15.5px; }
+  .sel { position: relative; display: none; flex-direction: column; gap: 2px; padding: 10px 48px 12px 16px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 2px var(--splash), 0 16px 30px -22px rgba(91, 33, 168, .7); }
+  .sel-k { font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); }
+  .sel select { appearance: none; -webkit-appearance: none; width: 100%; border: 0; outline: 0; padding: 0; font: inherit; font-size: 16.5px; font-weight: 800; color: var(--ink); background: transparent; text-overflow: ellipsis; }
+  .sel :global(.sel-chev) { position: absolute; right: 16px; top: 50%; translate: 0 -50%; color: var(--am); pointer-events: none; }
+  .sel:focus-within { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+  .two-seg { grid-column: 1 / -1; width: 100%; }
+  .two-seg button { flex: 1; }
   .tl li { display: grid; gap: 4px; padding: 18px; border-radius: var(--r-lg); background: #fff; box-shadow: var(--hair); }
   .tl .disc { background: var(--ok-tint); color: var(--ok-ink); margin-bottom: 8px; }
   .tl b { font-size: 16.5px; font-weight: 800; } .tl small { font-size: 14px; color: var(--ink-2); }
@@ -112,6 +136,26 @@ const resched = sec(/rescheduling/i)
   .dots li { display: flex; gap: 10px; font-size: 15px; color: var(--ink-2); line-height: 1.55; }
   .dots li::before { content: ''; width: 7px; height: 7px; margin-top: 9px; border-radius: 50%; background: var(--brand-2); flex: none; }
   .more { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-  @media (max-width: 900px) { .pick, .two { grid-template-columns: minmax(0, 1fr); } .as { position: static; } .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 480px) { .tl { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 900px) { .pick, .two { grid-template-columns: minmax(0, 1fr); } .as { position: static; } .tl-rail { --rail-col: calc((100% - 12px) / 2); } }
+  /* Phone: one dropdown instead of nine rows. */
+  @media (max-width: 720px) {
+    .pick[data-js] .qs { display: none; }
+    .pick[data-js] .sel { display: flex; }
+    .pick { gap: 12px; }
+    .tl-rail { --rail-col: 72%; }
+    .two { gap: 12px; }
+  }
 </style>
+
+<script>
+  /* The dropdown and the list are one choice: changing either checks the radio the answers follow. */
+  const pick = document.querySelector<HTMLElement>('[data-pick]')
+  const sel = pick?.querySelector<HTMLSelectElement>('[data-sit]')
+  if (pick && sel) {
+    pick.dataset.js = ''
+    sel.closest('label')!.hidden = false
+    const radios = [...pick.querySelectorAll<HTMLInputElement>('input[name=sit]')]
+    sel.addEventListener('change', () => { const r = radios.find(x => x.value === sel.value); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) } })
+    radios.forEach(r => r.addEventListener('change', () => { if (r.checked) sel.value = r.value }))
+  }
+</script>

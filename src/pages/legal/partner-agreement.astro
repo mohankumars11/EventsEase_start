@@ -8,6 +8,7 @@ import Base from '../../layouts/Base.astro'
 import Icon from '../../components/Icon.astro'
 import PageHero from '../../components/PageHero.astro'
 import LegalText from '../../components/LegalText.astro'
+import RailNav from '../../components/RailNav.astro'
 import { app, LEGAL_LINKS } from '../../lib/data'
 const RULE_ICON: Record<string, string> = { percent: 'Percent', phone: 'PhoneCall', clock: 'Clock3', wallet: 'Wallet', check: 'CheckCircle2', badge: 'BadgeCheck', map: 'Navigation', undo: 'Undo2', alert: 'AlertTriangle', ban: 'Ban' }
 const P = app.partner
@@ -23,12 +24,23 @@ const P = app.partner
       </aside>
       <article class="doc">
         <p class="lede">What a partner agrees to when they sign in the Sambramo Partner app. The cards first — the rules that would otherwise be a surprise — then the full terms.</p>
-        <ul class="cards">
-          {P.rules.map(r => <li class="card"><span class="disc"><Icon name={RULE_ICON[r.icon] ?? 'Info'} /></span><div><h2 class="h4">{r.title}</h2><p>{r.body}</p></div></li>)}
-        </ul>
-        <section class="full">
-          <h2 class="h3"><Icon name="FileText" size={20} />The full agreement</h2>
-          {P.long.map(s => <section class="sec"><h3 class="h4">{s.heading}</h3><div class="prose"><LegalText text={s.text} /></div></section>)}
+        <div class="rail rules" data-rail>
+          <ul class="cards rail-track" data-rail-track>
+            {P.rules.map(r => <li class="card"><span class="disc"><Icon name={RULE_ICON[r.icon] ?? 'Info'} /></span><div><h2 class="h4">{r.title}</h2><p>{r.body}</p></div></li>)}
+          </ul>
+          <RailNav label="rule" />
+        </div>
+        <section class="full" data-folds>
+          <div class="full-h">
+            <h2 class="h3"><Icon name="FileText" size={20} />The full agreement</h2>
+            <button type="button" class="all" data-fold-all aria-pressed="false"><Icon name="Layers" size={16} /><span data-fold-all-t>Open all</span></button>
+          </div>
+          {P.long.map((s, i) => (
+            <details class="fold sec" id={`s${i + 1}`}>
+              <summary><span class="no">{i + 1}</span><h3 class="h4">{s.heading}</h3><span class="fold-x" aria-hidden="true"></span></summary>
+              <div class="fold-body"><div class="prose"><LegalText text={s.text} /></div></div>
+            </details>
+          ))}
         </section>
       </article>
     </div>
@@ -45,13 +57,25 @@ const P = app.partner
   .ver { font-size: 12.5px; color: var(--ink-3); font-weight: 600; line-height: 1.5; }
   .doc { max-width: 800px; display: grid; gap: 18px; }
   .crumbs { display: flex; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--ink-3); }
-  .cards { display: grid; gap: 10px; }
-  .cards li { display: flex; gap: 16px; padding: 18px 20px; }
+  /* The rules: two across on a laptop, a row to swipe on a phone. */
+  .rules { --rail-col: calc((100% - 14px) / 2); --rail-gap: 14px; }
+  .rules .cards { grid-template-rows: repeat(2, auto); }
+  .cards li { height: 100%; display: flex; gap: 14px; padding: 18px; }
+  @media (max-width: 720px) { .rules { --rail-col: 82%; } .rules .cards { grid-template-rows: none; } }
   .cards .disc { background: var(--am-50); color: var(--am); }
   .cards p { margin-top: 4px; color: var(--ink-2); font-size: 15.5px; }
-  .full { margin-top: 12px; }
-  .full > .h3 { display: flex; align-items: center; gap: 10px; } .full > .h3 :global(svg) { color: var(--am); }
-  .sec { padding: 20px 0; border-bottom: 1px solid var(--line); }
-  .sec .h4 { margin-bottom: 8px; font-size: 18px; }
-  @media (max-width: 860px) { .lg { grid-template-columns: minmax(0, 1fr); } .toc { position: static; } .toc ul { display: flex; flex-wrap: wrap; gap: 6px; } .ver { display: none; } }
+  .full { margin-top: 12px; display: grid; gap: 10px; }
+  .full > details.fold + details.fold { margin-top: 0; }
+  .full-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  .full-h .h3 { display: flex; align-items: center; gap: 10px; color: var(--ink); }
+  .full-h .h3 :global(svg) { color: var(--am); }
+  .all { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 800; color: var(--am-ink); background: var(--am-50); box-shadow: inset 0 0 0 1px var(--am-200); }
+  .all:hover { background: var(--am-100); }
+  .sec > summary { gap: 14px; padding: 16px 18px; font-size: 16.5px; line-height: 1.35; }
+  .sec .no { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 10px; font-size: 13px; font-weight: 800; color: var(--am-ink); background: var(--am-50); font-variant-numeric: tabular-nums; }
+  .sec[open] .no { color: #fff; background: var(--splash); }
+  .sec .h4 { flex: 1; min-width: 0; font-size: 16.5px; }
+  .sec .fold-body { padding: 0 18px 18px 62px; }
+  @media (max-width: 860px) { .lg { grid-template-columns: minmax(0, 1fr); } .toc { position: static; } .toc ul { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding: 0 var(--gutter) 2px; } .toc ul::-webkit-scrollbar { display: none; } .toc li { flex: none; } .toc a { white-space: nowrap; background: var(--am-50); } .toc .eyebrow { display: none; } .ver { display: none; } }
+  @media (max-width: 560px) { .sec .fold-body { padding: 0 16px 16px; } .sec > summary { padding: 14px 16px; font-size: 15.5px; } .sec .h4 { font-size: 15.5px; } }
 </style>

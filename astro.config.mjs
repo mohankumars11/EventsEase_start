@@ -43,11 +43,13 @@ const markBrand = () => ({
    are small islands of plain JS that only enhance what is already there.
    Booking itself happens in the app. */
 export default defineConfig({
-  site: 'https://sambramo.com',
+  site: 'https://sambramo.in',
   trailingSlash: 'ignore',
   build: { format: 'directory', inlineStylesheets: 'auto' },
   compressHTML: true,
   /* Pages are fetched the moment a finger touches a link (or a mouse hovers it), so the next page opens at once. */
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-  integrations: [sitemap({ filter: page => !page.includes('/og') }), markBrand()],
+  /* The sitemap lists each page exactly as its canonical link names it (no
+     trailing slash — vercel.json redirects /about/ to /about). */
+  integrations: [sitemap({ filter: page => !page.includes('/og'), serialize: item => ({ ...item, url: item.url.replace(/(.)\/$/, '$1') }) }), markBrand()],
 })

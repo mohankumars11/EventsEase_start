@@ -9,7 +9,7 @@ import Icon from './Icon.astro'
 interface Props { eyebrow: string; title: string; mark?: string; lede?: string; art?: string; crumbs?: { href: string; label: string }[]; compact?: boolean }
 const { eyebrow, title, mark, lede, art, crumbs = [], compact = false } = Astro.props
 /* Every page says where you are and takes you home in one tap. */
-const trail = crumbs.length ? crumbs : [{ href: Astro.url.pathname, label: eyebrow }]
+const trail = crumbs.length ? crumbs : [{ href: Astro.url.pathname.replace(/(.)\/$/, '$1'), label: eyebrow }]
 ---
 <section class:list={['top-band', 'page-hero', 'ph', { compact }]}>
   <span class="rings ph-rings" aria-hidden="true"><i></i><i></i><i></i></span>
