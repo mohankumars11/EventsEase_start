@@ -1,0 +1,307 @@
+---
+/**
+ * The Sambramo app, drawn in HTML: six scenes in the app's own order —
+ * Home (two doors), one question at a time, the live radar, the offer
+ * board, pay after accept, and the event-day map.
+ *
+ *   mode="loop"   plays them in turn (the hero)
+ *   mode="steps"  shows the scene named by data-active on the root, which
+ *                 the journey section sets as you scroll
+ *
+ * It is a picture of the app's flow, not a booking: no master here is
+ * real, so none has a name, a face or a price.
+ */
+import Icon from './Icon.astro'
+import { SERVICE, artSrc } from '../lib/data'
+interface Props { mode?: 'loop' | 'steps'; active?: string; id?: string }
+const { mode = 'loop', active = 'home', id } = Astro.props
+const cats = [['cat-life', 'Personal'], ['cat-wedding', 'Weddings'], ['cat-festivals', 'Religious'], ['cat-corporate', 'Corporate'], ['cat-school', 'School'], ['cat-food', 'Food'], ['cat-special', 'Special'], ['cat-themed', 'Themed']]
+const plan = ['priest_rituals', 'catering_food', 'decoration_floral', 'photography'].map(i => SERVICE[i])
+const days = Array.from({ length: 35 }, (_, i) => i - 1)
+---
+<div class:list={['phone', `mode-${mode}`]} data-scenes={mode} data-active={active} id={id} aria-hidden="true">
+  <div class="bezel">
+    <div class="status"><span>9:41</span><span class="notch"></span><span class="sig"><i></i><i></i><i></i><b></b></span></div>
+    <div class="screen">
+
+      <!-- 1 · Home: the head on the splash purple, two doors, the categories -->
+      <section class="scene" data-scene="home" style="--k:0">
+        <div class="s-head">
+          <span class="rings s-rings" aria-hidden="true"><i></i><i></i></span>
+          <div class="s-loc"><span class="pin"><Icon name="MapPin" size={13} /></span><span><b>Jayanagar</b><small>Bengaluru 560041</small></span></div>
+          <div class="s-instant"><Icon name="Zap" size={12} /> Instant Booking <i>· Masters live now</i></div>
+          <div class="s-doors"><span class="on">Celebrations</span><span>Book a Service</span></div>
+          <div class="s-search"><Icon name="Search" size={14} /><span>Search <b>“housewarming”</b></span><Icon name="Mic" size={14} /></div>
+        </div>
+        <div class="s-body">
+          <p class="s-h">What are you celebrating?</p>
+          <div class="s-cats">
+            {cats.map(([a, l], i) => <div class:list={['s-cat', { tap: i === 0 }]}><img src={artSrc(a)} alt="" width="56" height="56" loading="lazy" /><span>{l}</span></div>)}
+          </div>
+          <div class="s-promise"><Icon name="ShieldCheck" size={14} /><span>Sending a request is <b>free</b> — pay only after a master accepts</span></div>
+        </div>
+        <nav class="s-tabs"><span class="on"><Icon name="Home" size={16} />Home</span><span><Icon name="Layers" size={16} />Services</span><span class="mid"><Icon name="Search" size={18} /></span><span><Icon name="Ticket" size={16} />Bookings</span><span><Icon name="Users" size={16} />Account</span></nav>
+      </section>
+
+      <!-- 2 · One question at a time -->
+      <section class="scene" data-scene="ask" style="--k:1">
+        <div class="s-bar"><Icon name="ArrowLeft" size={16} /><b>Housewarming</b><span class="s-steps"><i class="done"></i><i class="now"></i><i></i><i></i></span></div>
+        <div class="s-q">
+          <div class="s-buddy"><img class="s-sambu" src={artSrc('sambu')} alt="" width="34" height="45" loading="lazy" /><p class="s-bubble">Just a few quick ones!</p></div>
+          <p class="s-qt">When is the housewarming?</p>
+          <div class="s-cal">
+            {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => <span class="dow">{d}</span>)}
+            {days.map(d => <span class:list={['d', { off: d < 1 || d > 31, pick: d === 13, wk: (d + 1) % 7 === 0 || (d + 2) % 7 === 0 }]}>{d >= 1 && d <= 31 ? d : ''}</span>)}
+          </div>
+          <div class="s-row"><span class="tile on"><span class="tick"><Icon name="Check" size={12} /></span>Morning · 7 am</span><span class="tile">Evening</span></div>
+          <p class="s-qt sm">How many guests?</p>
+          <div class="s-step"><span><Icon name="Minus" size={14} /></span><b class="num">120</b><span><Icon name="Plus" size={14} /></span></div>
+          <div class="s-other"><Icon name="PenLine" size={13} />Type my own</div>
+        </div>
+        <div class="s-cta">Next</div>
+      </section>
+
+      <!-- 3 · The live radar -->
+      <section class="scene" data-scene="live" style="--k:2">
+        <div class="s-map">
+          <div class="streets"></div>
+          <div class="radar"><i></i><i></i><i></i><span class="me"><Icon name="Home" size={14} /></span></div>
+          {plan.map((s, i) => <span class="fig" style={`--a:${i * 90 + 30}deg;--d:${i * .35}s`} set:html={s.icon} />)}
+          {plan.map((s, i) => <span class="fig far" style={`--a:${i * 90 + 75}deg;--d:${i * .35 + .2}s`} set:html={s.icon} />)}
+        </div>
+        <div class="s-sheet">
+          <p class="s-live"><span class="dot"></span>Asking masters near you</p>
+          <p class="s-sub">Each one has a reply-by time — 30 min for events within two days</p>
+          {plan.map((s, i) => (
+            <div class="s-ask" style={`--d:${.6 + i * .5}s`}>
+              <span class="ic" set:html={s.icon} /><b>{s.label}</b>
+              <span class:list={['st', { wait: i === 3 }]}>{i === 3 ? 'Asking…' : 'Replied'}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- 4 · The offer board -->
+      <section class="scene" data-scene="offers" style="--k:3">
+        <div class="s-bar"><Icon name="ArrowLeft" size={16} /><b>Offers · Priest</b><span class="s-chip ok">3 in</span></div>
+        <div class="s-filters"><span class="on">Priest</span><span>Catering</span><span>Décor</span><span>Photos</span></div>
+        <div class="s-offers">
+          {[['Signature', 'Smarta · Kannada · 3 h', '3.2 km', true], ['Essential', 'Smarta · Kannada · 2 h', '5.8 km', false], ['VIP', 'With pooja materials · 4 h', '7.1 km', false]].map(([tier, line, km, best], i) => (
+            <div class:list={['s-offer', { best }]} style={`--d:${i * .35}s`}>
+              <div class="o-top"><span class="ic" set:html={SERVICE.priest_rituals.icon} /><span class="o-who"><b>Verified priest</b><small><Icon name="BadgeCheck" size={11} /> ID-verified · {km}</small></span><span class="o-price"><small>exact price</small>₹ ••••</span></div>
+              <div class="o-mid"><span class="o-tier">{tier}</span><span>{line}</span></div>
+              <div class="o-act"><span>Compare</span><span>Chat</span><span class="acc">Accept</span></div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- 5 · Pay after accept -->
+      <section class="scene" data-scene="pay" style="--k:4">
+        <div class="s-accepted"><span class="ok"><Icon name="Check" size={16} stroke={3} /></span><span><b>Your priest accepted</b><small>Housewarming · Sat 13 · 7 am</small></span></div>
+        <p class="s-qt sm pad">How would you like to pay?</p>
+        <div class="s-pay">
+          <span class="tile on"><span class="tick"><Icon name="Check" size={12} /></span><span><b>Block the date</b><small>A small token now, the rest later</small></span></span>
+          <span class="tile"><span class="tick"></span><span><b>Pay an advance</b><small>Balance 7 days before</small></span></span>
+          <span class="tile"><span class="tick"></span><span><b>Pay in full</b><small>Done in one go</small></span></span>
+        </div>
+        <div class="s-escrow">
+          <p><Icon name="ShieldCheck" size={14} /><b>Held by Sambramo</b></p>
+          <ol><li class="lit">You pay</li><li class="lit2">We hold it</li><li>Event done</li><li>Master paid</li></ol>
+        </div>
+        <div class="s-cta ok">Pay securely</div>
+        <p class="s-fine">Payments by Razorpay · Booking fee ₹0</p>
+      </section>
+
+      <!-- 6 · The day: watch them arrive -->
+      <section class="scene" data-scene="day" style="--k:5">
+        <div class="s-map day">
+          <div class="streets"></div>
+          <svg class="route" viewBox="0 0 284 250" preserveAspectRatio="none"><path d="M24 228 C 70 200, 60 150, 112 136 S 190 110, 206 70 S 238 34, 252 30" /></svg>
+          <span class="mover"><Icon name="Navigation" size={13} /></span>
+          <span class="dest"><Icon name="Home" size={14} /></span>
+        </div>
+        <div class="s-sheet">
+          <p class="s-live"><span class="dot"></span>Today · Housewarming</p>
+          <div class="s-ask"><span class="ic" set:html={SERVICE.priest_rituals.icon} /><b>Priest</b><span class="st go">On the way</span></div>
+          <div class="s-ask"><span class="ic" set:html={SERVICE.decoration_floral.icon} /><b>Décor team</b><span class="st">Arrived</span></div>
+          <div class="s-ask"><span class="ic" set:html={SERVICE.catering_food.icon} /><b>Catering</b><span class="st">Setting up</span></div>
+          <div class="s-track"><span class="f"></span>{['Requested', 'Accepted', 'Confirmed', 'On the day', 'Done'].map((t, i) => <i class:list={{ on: i <= 3 }}><em>{t}</em></i>)}</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<style>
+  .phone { --pw: 300px; width: var(--pw); aspect-ratio: 300 / 620; position: relative; flex: none; user-select: none; }
+  .bezel { position: absolute; inset: 0; border-radius: 46px; background: #fff; padding: 10px; box-shadow: 0 0 0 1.5px #E2DAF0, 0 0 0 7px #fff, 0 0 0 8.5px #E9E2F5, 0 50px 80px -40px rgba(43, 14, 102, .55), 0 20px 40px -30px rgba(43, 14, 102, .4); }
+  .status { position: absolute; top: 18px; left: 34px; right: 30px; z-index: 5; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 800; color: #fff; pointer-events: none; transition: color .3s; }
+  .notch { width: 76px; height: 22px; border-radius: 20px; background: #140F1F; }
+  .sig { display: flex; align-items: flex-end; gap: 2px; }
+  .sig i { width: 3px; border-radius: 1px; background: currentColor; } .sig i:nth-child(1) { height: 5px; } .sig i:nth-child(2) { height: 7px; } .sig i:nth-child(3) { height: 9px; }
+  .sig b { width: 18px; height: 9px; border-radius: 3px; margin-left: 4px; box-shadow: inset 0 0 0 1.5px currentColor; background: linear-gradient(90deg, currentColor 70%, transparent 0) 2px 2px / 12px 5px no-repeat; }
+  .phone[data-active]:not([data-active='home']).mode-steps .status { color: var(--ink); }
+  .screen { position: absolute; inset: 10px; border-radius: 37px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; font-size: 12px; line-height: 1.35; color: var(--ink); background: #fff; }
+
+  /* ── Which scene is visible ── */
+  .mode-loop .scene { opacity: 0; animation: cycle 19.2s infinite both; animation-delay: calc(var(--k) * 3.2s); }
+  @keyframes cycle {
+    0% { opacity: 0; translate: 0 16px; } 1.6% { opacity: 1; translate: 0 0; }
+    15% { opacity: 1; translate: 0 0; } 16.66% { opacity: 0; translate: 0 -10px; } 100% { opacity: 0; translate: 0 -10px; }
+  }
+  .mode-steps .scene { opacity: 0; translate: 0 14px; transition: opacity .45s var(--ease), translate .55s var(--ease); pointer-events: none; }
+  .mode-steps[data-active='home'] [data-scene='home'], .mode-steps[data-active='ask'] [data-scene='ask'], .mode-steps[data-active='live'] [data-scene='live'],
+  .mode-steps[data-active='offers'] [data-scene='offers'], .mode-steps[data-active='pay'] [data-scene='pay'], .mode-steps[data-active='day'] [data-scene='day'] { opacity: 1; translate: 0 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .mode-loop .scene { animation: none; opacity: 0; }
+    .mode-loop [data-scene='offers'] { opacity: 1; }
+  }
+  /* The hero phone also starts on its first scene with no script at all; the
+     status bar is white only over the purple head. */
+  .mode-loop .status { animation: status-ink 19.2s infinite; }
+  @keyframes status-ink { 0%, 16% { color: #fff; } 16.7%, 99% { color: var(--ink); } }
+
+  /* ── 1 · Home ── */
+  .s-head { position: relative; padding: 40px 12px 12px; color: #fff; overflow: hidden; background: var(--splash); }
+  .s-rings { right: -70px; top: -80px; width: 240px; aspect-ratio: 1; --rc: rgba(196, 167, 255, .55); }
+  .s-loc { position: relative; display: flex; gap: 7px; align-items: center; }
+  .s-loc .pin { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: #fff; color: var(--splash); }
+  .s-loc b { display: block; font-size: 13px; font-weight: 800; } .s-loc small { font-size: 9.5px; opacity: .9; font-weight: 600; }
+  .s-instant { position: relative; display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; padding: 4px 9px; border-radius: 99px; background: linear-gradient(100deg, var(--hl-1), var(--hl-2)); color: #1C1033; font-size: 10px; font-weight: 800; }
+  .s-instant i { font-style: normal; font-weight: 700; opacity: .8; }
+  .s-doors { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 10px; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
+  .s-doors span { text-align: center; padding: 6px 0; border-radius: 9px; font-size: 11px; font-weight: 800; }
+  .s-doors .on { background: #fff; color: var(--splash); }
+  .s-search { position: relative; display: flex; align-items: center; gap: 6px; margin-top: 9px; padding: 0 10px; height: 32px; border-radius: 11px; background: #fff; color: #1C1033; }
+  .s-search span { flex: 1; color: #6B6880; font-size: 11px; font-weight: 600; } .s-search b { color: var(--brand); font-weight: 800; }
+  .s-body { padding: 12px 12px 0; flex: 1; }
+  .s-h { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .s-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 6px; margin-top: 9px; }
+  .s-cat { display: grid; justify-items: center; gap: 3px; position: relative; }
+  .s-cat img { width: 54px; height: 54px; object-fit: contain; }
+  .s-cat span { font-size: 9.5px; font-weight: 700; color: var(--ink-2); }
+  .s-cat.tap::after { content: ''; position: absolute; top: 6px; left: 50%; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: rgba(106, 43, 217, .22); animation: tap 3.2s infinite 1.4s both; }
+  @keyframes tap { 0%, 40% { scale: .2; opacity: 0; } 50% { scale: .6; opacity: 1; } 70%, 100% { scale: 1.4; opacity: 0; } }
+  .s-promise { display: flex; gap: 6px; align-items: flex-start; margin-top: 12px; padding: 9px 10px; border-radius: 12px; background: var(--am-50); color: var(--am-ink); font-size: 10.5px; font-weight: 600; }
+  .s-promise :global(svg) { flex: none; margin-top: 1px; color: var(--brand); }
+  .s-tabs { display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 6px 4px 14px; border-top: 1px solid var(--line); background: #fff; }
+  .s-tabs span { display: grid; justify-items: center; gap: 2px; font-size: 8.5px; font-weight: 700; color: var(--ink-3); }
+  .s-tabs .on { color: var(--brand); }
+  .s-tabs .mid { width: 38px; height: 38px; margin: -14px auto 0; border-radius: 50%; place-items: center; color: #fff; background: #5B16D6; box-shadow: 0 8px 16px -8px rgba(91, 22, 214, .9); }
+
+  /* ── shared bits ── */
+  .s-bar { display: flex; align-items: center; gap: 8px; padding: 42px 12px 10px; font-size: 13px; }
+  .s-bar b { font-weight: 800; letter-spacing: -0.01em; }
+  .s-steps { margin-left: auto; display: flex; gap: 3px; } .s-steps i { width: 14px; height: 5px; border-radius: 3px; background: var(--am-100); } .s-steps .done { background: var(--ok); } .s-steps .now { background: var(--brand); }
+  .s-chip { margin-left: auto; padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 800; } .s-chip.ok { background: var(--ok-tint); color: var(--ok-ink); }
+  .s-cta { margin: auto 12px 18px; height: 40px; border-radius: 13px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px; background: linear-gradient(180deg, #6F2FE0, var(--am)); box-shadow: inset 0 -2px 0 rgba(30, 6, 80, .35); }
+  .s-cta.ok { margin-bottom: 6px; background: linear-gradient(180deg, #16A34A, #0B6B3D); }
+  .s-qt { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; margin-top: 4px; }
+  .s-qt.sm { font-size: 13px; margin-top: 12px; } .s-qt.pad { padding: 0 12px; }
+  .tile { min-height: 34px; padding: 6px 9px; gap: 7px; border-radius: 10px; font-size: 11px; }
+  .tile .tick { width: 15px; height: 15px; border-radius: 5px; }
+  .tile b { display: block; font-size: 11.5px; } .tile small { display: block; font-size: 9.5px; font-weight: 600; color: var(--ink-3); }
+
+  /* ── 2 · Ask ── */
+  .s-q { position: relative; padding: 0 12px; flex: 1; }
+  .s-buddy { display: flex; align-items: flex-end; gap: 6px; }
+  .s-sambu { width: 34px; height: auto; border-radius: 10px; animation: bob 3s ease-in-out infinite; }
+  .s-bubble { display: inline-block; padding: 5px 9px; border-radius: 10px 10px 10px 3px; background: var(--am-50); color: var(--am-ink); font-size: 10px; font-weight: 800; box-shadow: inset 0 0 0 1px var(--am-200); }
+  .s-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 8px; padding: 8px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); text-align: center; }
+  .s-cal .dow { font-size: 8.5px; font-weight: 800; color: var(--ink-3); }
+  .s-cal .d { height: 21px; display: grid; place-items: center; border-radius: 7px; font-size: 10px; font-weight: 700; }
+  .s-cal .wk { color: var(--brand); } .s-cal .off { visibility: hidden; }
+  .s-cal .pick { background: var(--am); color: #fff; box-shadow: 0 4px 10px -4px rgba(91, 33, 168, .9); animation: pick 3.2s infinite both; }
+  @keyframes pick { 0%, 20% { background: transparent; color: var(--brand); box-shadow: none; } 30%, 100% { background: var(--am); color: #fff; } }
+  .s-row { display: flex; gap: 6px; margin-top: 8px; } .s-row .tile { flex: 1; }
+  .s-step { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; padding: 4px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+  .s-step span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: var(--am-100); color: var(--am-ink); }
+  .s-step b { font-size: 16px; font-weight: 800; }
+  .s-other { display: inline-flex; gap: 5px; align-items: center; margin-top: 8px; font-size: 10.5px; font-weight: 800; color: var(--brand); }
+
+  /* ── 3 · Live ── */
+  .s-map { position: relative; height: 56%; overflow: hidden; background: #F3F1F6; }
+  .streets { position: absolute; inset: -20%; background:
+      linear-gradient(90deg, transparent 47%, #fff 47%, #fff 53%, transparent 53%) 0 0 / 74px 74px,
+      linear-gradient(0deg, transparent 47%, #fff 47%, #fff 53%, transparent 53%) 0 0 / 74px 74px,
+      linear-gradient(32deg, transparent 49%, #E8E4EE 49%, #E8E4EE 51%, transparent 51%) 0 0 / 160px 160px; rotate: -12deg; }
+  .radar { position: absolute; left: 50%; top: 54%; width: 0; height: 0; }
+  .radar i { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; border-radius: 50%; border: 2px solid rgba(106, 43, 217, .5); background: radial-gradient(circle, rgba(139, 92, 246, .18), rgba(139, 92, 246, 0) 70%); animation: pulse-ring 2.4s infinite cubic-bezier(.2, .7, .3, 1); }
+  .radar i:nth-child(2) { animation-delay: .8s; } .radar i:nth-child(3) { animation-delay: 1.6s; }
+  .radar .me { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--splash); color: #fff; box-shadow: 0 0 0 4px #fff, 0 10px 18px -6px rgba(91, 33, 168, .7); }
+  .fig { position: absolute; left: 50%; top: 54%; width: 30px; height: 30px; margin: -15px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--am); box-shadow: 0 0 0 1.5px var(--am-200), 0 8px 14px -8px rgba(43, 14, 102, .6);
+    transform: rotate(var(--a)) translateX(78px) rotate(calc(-1 * var(--a))); animation: fig-in 3.2s infinite both; animation-delay: var(--d); }
+  .fig.far { transform: rotate(var(--a)) translateX(118px) rotate(calc(-1 * var(--a))); opacity: .85; }
+  .fig :global(svg) { width: 16px; height: 16px; }
+  @keyframes fig-in { 0% { opacity: 0; scale: .3; } 12%, 100% { opacity: 1; scale: 1; } }
+  .s-sheet { position: relative; flex: 1; margin-top: -18px; padding: 14px 12px 12px; border-radius: 20px 20px 0 0; background: #fff; box-shadow: 0 -10px 24px -18px rgba(43, 14, 102, .5); }
+  .s-live { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; letter-spacing: -0.01em; }
+  .s-live .dot { width: 8px; height: 8px; border-radius: 50%; background: #16A34A; animation: live 1.6s infinite; }
+  .s-sub { margin: 2px 0 8px; font-size: 10px; color: var(--ink-3); font-weight: 600; }
+  .s-ask { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); animation: fig-in 3.2s infinite both; animation-delay: var(--d, 0s); }
+  .s-ask .ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--am-50); color: var(--am); flex: none; }
+  .s-ask .ic :global(svg) { width: 15px; height: 15px; }
+  .s-ask b { font-size: 11.5px; font-weight: 800; flex: 1; }
+  .s-ask .st { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: var(--ok-tint); color: var(--ok-ink); }
+  .s-ask .st.wait { background: var(--am-50); color: var(--brand); }
+  .s-ask .st.go { background: var(--blue-tint); color: var(--blue); }
+
+  /* ── 4 · Offers ── */
+  .s-filters { display: flex; gap: 5px; padding: 0 12px 8px; overflow: hidden; }
+  .s-filters span { padding: 5px 10px; border-radius: 9px; font-size: 10.5px; font-weight: 800; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--ink-2); white-space: nowrap; }
+  .s-filters .on { background: var(--am-50); box-shadow: inset 0 0 0 1.5px var(--am); color: var(--am-ink); }
+  .s-offers { display: grid; gap: 8px; padding: 0 12px; }
+  .s-offer { padding: 10px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 10px 20px -18px rgba(43, 14, 102, .6); animation: offer-in 3.2s infinite both; animation-delay: var(--d); }
+  .s-offer.best { box-shadow: 0 0 0 1.5px var(--am-300), 0 14px 24px -16px rgba(91, 33, 168, .55); }
+  @keyframes offer-in { 0% { opacity: 0; translate: 24px 0; } 14%, 100% { opacity: 1; translate: 0 0; } }
+  .o-top { display: flex; align-items: center; gap: 8px; }
+  .o-top .ic { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--am-50); color: var(--am); flex: none; }
+  .o-top .ic :global(svg) { width: 17px; height: 17px; }
+  .o-who { flex: 1; min-width: 0; } .o-who b { display: block; font-size: 11.5px; font-weight: 800; }
+  .o-who small { display: inline-flex; align-items: center; gap: 3px; font-size: 9.5px; color: var(--ok-ink); font-weight: 700; }
+  .o-price { text-align: right; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: var(--ink); }
+  .o-price small { display: block; font-size: 8.5px; letter-spacing: 0; font-weight: 700; color: var(--ink-3); text-transform: uppercase; }
+  .o-mid { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 10px; font-weight: 600; color: var(--ink-2); }
+  .o-tier { padding: 2px 7px; border-radius: 6px; background: var(--am-100); color: var(--am-ink); font-weight: 800; font-size: 9.5px; }
+  .o-act { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 5px; margin-top: 8px; }
+  .o-act span { height: 26px; display: grid; place-items: center; border-radius: 8px; font-size: 10px; font-weight: 800; background: var(--am-50); color: var(--am-ink); }
+  .o-act .acc { background: var(--am); color: #fff; }
+
+  /* ── 5 · Pay ── */
+  .s-accepted { display: flex; gap: 9px; align-items: center; margin: 42px 12px 0; padding: 11px; border-radius: 14px; background: var(--ok-tint); color: var(--ok-ink); }
+  .s-accepted .ok { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #fff; flex: none; animation: fig-in 3.2s infinite both; }
+  .s-accepted b { display: block; font-size: 12.5px; font-weight: 800; } .s-accepted small { font-size: 10px; font-weight: 700; opacity: .85; }
+  .s-pay { display: grid; gap: 6px; padding: 8px 12px 0; }
+  .s-pay .tile { align-items: flex-start; }
+  .s-escrow { margin: 10px 12px 0; padding: 10px; border-radius: 14px; background: var(--ok-tint); }
+  .s-escrow p { display: flex; align-items: center; gap: 5px; color: var(--ok-ink); font-size: 11px; }
+  .s-escrow ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 7px; }
+  .s-escrow li { font-size: 9px; font-weight: 800; text-align: center; padding: 5px 2px; border-radius: 8px; background: #fff; color: var(--ink-3); }
+  .s-escrow .lit { color: #fff; background: var(--ok); } .s-escrow .lit2 { color: var(--ok-ink); box-shadow: inset 0 0 0 1.5px var(--ok); animation: glow 1.6s infinite alternate; }
+  @keyframes glow { to { background: #D1F2DF; } }
+  .s-fine { text-align: center; font-size: 9.5px; color: var(--ink-3); font-weight: 700; padding-bottom: 14px; }
+
+  /* ── 6 · Day ── */
+  .s-map.day { height: 52%; }
+  .route { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .route path { fill: none; stroke: var(--brand); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 9; opacity: .75; }
+  .mover { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; box-shadow: 0 0 0 3px #fff, 0 8px 14px -6px rgba(91, 33, 168, .9);
+    offset-path: path('M24 228 C 70 200, 60 150, 112 136 S 190 110, 206 70 S 238 34, 252 30'); animation: move 3.2s infinite ease-in-out both; }
+  @keyframes move { 0% { offset-distance: 0%; } 90%, 100% { offset-distance: 88%; } }
+  .dest { position: absolute; left: 252px; top: 30px; width: 30px; height: 30px; margin: -15px; border-radius: 50%; display: grid; place-items: center; background: var(--splash); color: #fff; box-shadow: 0 0 0 3px #fff; }
+  .s-track { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 10px; padding-top: 12px; }
+  .s-track::before { content: ''; position: absolute; left: 10%; right: 10%; top: 4px; height: 3px; border-radius: 3px; background: var(--am-100); }
+  .s-track .f { position: absolute; left: 10%; width: 60%; top: 4px; height: 3px; border-radius: 3px; background: var(--ok); }
+  .s-track i { position: relative; display: grid; justify-items: center; font-style: normal; }
+  .s-track i::before { content: ''; position: absolute; top: -12px; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px var(--am-200); }
+  .s-track i.on::before { background: var(--ok); box-shadow: 0 0 0 2px #fff; }
+  .s-track em { font-style: normal; font-size: 8px; font-weight: 800; color: var(--ink-3); text-align: center; line-height: 1.15; }
+  .s-track i.on em { color: var(--ok-ink); }
+
+  /* Drawn at 300px; on the narrowest phones the whole device scales down
+     as one picture, so nothing inside reflows. */
+  @media (max-width: 340px) { .phone { scale: .88; margin-block: -38px; } }
+</style>

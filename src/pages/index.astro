@@ -1,0 +1,48 @@
+---
+/**
+ * Home, told as a feeling first and a product second:
+ *   the splash ("be in the photos, not on the phone") → four promises →
+ *   the app's real Home in a phone you can use → the moments the
+ *   usual way steals → the same day, done the Sambramo way, with the
+ *   visitor's own name in it → why, for both sides (problems ↔ solutions)
+ *   → try the request → the money → the rest of the
+ *   app → the people who start before sunrise → the partner side → the
+ *   name → get the apps.
+ */
+import Base from '../layouts/Base.astro'
+import Hero from '../components/home/Hero.astro'
+import Hooks from '../components/home/Hooks.astro'
+import Moments from '../components/home/Moments.astro'
+import DayStory from '../components/home/DayStory.astro'
+import BeforeSunrise from '../components/home/BeforeSunrise.astro'
+import Problems from '../components/home/Problems.astro'
+import LiveDemo from '../components/home/LiveDemo.astro'
+import TryApp from '../components/home/TryApp.astro'
+import Escrow from '../components/home/Escrow.astro'
+import Features from '../components/home/Features.astro'
+import PartnerBand from '../components/home/PartnerBand.astro'
+import Name from '../components/home/Name.astro'
+import DownloadBand from '../components/DownloadBand.astro'
+import { SITE, STORE, HOST_FAQ } from '../data/site'
+
+const apps = [
+  { '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'SAMBRAMO', operatingSystem: 'ANDROID', applicationCategory: 'LifestyleApplication', url: STORE.customer.play, description: SITE.description },
+  { '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'SAMBRAMO Partner', operatingSystem: 'ANDROID', applicationCategory: 'BusinessApplication', url: STORE.partner.play, description: 'Requests, jobs and earnings for event professionals partnering with SAMBRAMO.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: HOST_FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+]
+---
+<Base title={SITE.name} tone="splash" kannada jsonld={apps}>
+  <Hero />
+  <Hooks />
+  <TryApp />
+  <Moments />
+  <DayStory />
+  <Problems />
+  <LiveDemo />
+  <Escrow />
+  <Features />
+  <BeforeSunrise cta={false} />
+  <PartnerBand />
+  <Name />
+  <DownloadBand />
+</Base>

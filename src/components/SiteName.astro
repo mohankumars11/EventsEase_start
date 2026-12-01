@@ -1,0 +1,15 @@
+---
+/**
+ * The site's name, set the way the splash sets it (SplashScreen.css
+ * .app-splash-word): Manrope 800, uppercase, wide tracking — as TEXT.
+ * There is no logo of any kind (Mohan, 30 Nov 2026): no icon, no symbol,
+ * no image; just the name in the splash's type. `bloom` adds the splash's
+ * faint white glow when it sits on the purple.
+ */
+interface Props { size?: string; class?: string; bloom?: boolean }
+const { size = '22px', class: cls = '', bloom = false } = Astro.props
+---
+<span class:list={['site-name', 'splash-word', cls, { bloom }]} style={`font-size:${size}`}>Sambramo</span>
+<style>
+  .site-name { white-space: nowrap; }
+</style>

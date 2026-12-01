@@ -1,0 +1,34 @@
+---
+/**
+ * One line that changes on its own — the app's Rotator (customer
+ * ui/art.jsx): each item pops in, holds, gives way. Staggered with
+ * `delay` so a grid of them ripples instead of flashing together.
+ * Runs only while on screen; holds the first item for reduced motion.
+ */
+interface Props { items: string[]; every?: number; delay?: number; class?: string }
+const { items, every = 2600, delay = 0, class: cls = '' } = Astro.props
+---
+<span class:list={['rot', cls]} data-rot data-every={every} data-delay={delay}>{items.map((t, i) => <span class:list={{ on: i === 0 }} aria-hidden={i ? 'true' : undefined}>{t}</span>)}</span>
+
+<style is:global>
+  .rot { display: grid; min-width: 0; }
+  .rot > span { grid-area: 1 / 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; visibility: hidden; }
+  .rot > span.on { visibility: visible; animation: rot-rise .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+  @keyframes rot-rise { from { opacity: 0; transform: translateY(7px) scale(.98); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .rot > span.on { animation: none; } }
+</style>
+
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver(es => es.forEach(e => (e.target as any).__rot?.(e.isIntersecting)))
+    document.querySelectorAll<HTMLElement>('[data-rot]').forEach(el => {
+      const kids = [...el.children] as HTMLElement[]
+      if (kids.length < 2) return
+      const every = Number(el.dataset.every) || 2600, delay = Number(el.dataset.delay) || 0
+      let i = 0, t = 0
+      const run = () => { kids[i].classList.remove('on'); i = (i + 1) % kids.length; kids[i].classList.add('on'); t = window.setTimeout(run, every) }
+      ;(el as any).__rot = (on: boolean) => { if (on && !t) t = window.setTimeout(run, every + delay); if (!on) { clearTimeout(t); t = 0 } }
+      io.observe(el)
+    })
+  }
+</script>

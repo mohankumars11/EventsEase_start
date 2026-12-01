@@ -1,0 +1,146 @@
+---
+/**
+ * The footer carries the whole offer: every celebration category and all
+ * the services, grouped as the app groups them, plus the policies the
+ * app shows (same words — they come from the app) and the disclosures the
+ * Consumer Protection (E-Commerce) Rules 2020 ask for.
+ */
+import SiteName from './SiteName.astro'
+import StoreButton from './StoreButton.astro'
+import Icon from './Icon.astro'
+import PaySecure from './PaySecure.astro'
+import { CATEGORIES, GROUPS, LEGAL_LINKS, app } from '../lib/data'
+import { CONTACT, SITE } from '../data/site'
+const year = new Date().getFullYear()
+const e = app.entity
+---
+<footer class="foot" aria-labelledby="foot-title">
+  <h2 id="foot-title" class="sr">Sambramo — site map</h2>
+  <div class="signoff" aria-label="Go celebrate. We’ve got the rest.">
+    <span class="rings so-rings" aria-hidden="true"><i></i><i></i><i></i></span>
+    <p class="wrap so"><span class="splash-word bloom so-1">Go celebrate.</span><span class="so-2">We’ve got <span class="so-hl">the rest.</span></span></p>
+  </div>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a href="/" aria-label="Sambramo — home" class="foot-wm"><SiteName size="24px" /></a>
+        <p class="foot-tag">{SITE.tagline}</p>
+        <p class="foot-line">Live in {SITE.city}. Booking, chat, payment and tracking happen in the app.</p>
+        <div class="foot-stores">
+          <StoreButton who="customer" label="For hosts" />
+          <StoreButton who="partner" label="For masters & vendors" />
+        </div>
+      </div>
+      <div class="foot-cols">
+        <div>
+          <h3>Sambramo</h3>
+          <ul>
+            <li><a href="/how-it-works">How it works</a></li>
+            <li><a href="/celebrations">All celebrations</a></li>
+            <li><a href="/services">All services</a></li>
+            <li><a href="/invitations">Invitations &amp; RSVP</a></li>
+            <li><a href="/rewards">Rewards &amp; refer</a></li>
+            <li><a href="/safety">Safety &amp; payments</a></li>
+            <li><a href="/refunds">Refunds</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/about">About us</a></li>
+            <li><a href="/download">Download the apps</a></li>
+            <li><a href="/help">Help &amp; contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Partners</h3>
+          <ul>
+            <li><a href="/partners">Partner with Sambramo</a></li>
+            <li><a href="/partners#how">How jobs work</a></li>
+            <li><a href="/partners#join">How to join</a></li>
+            <li><a href="/legal/partner-agreement">Partner agreement</a></li>
+          </ul>
+          <h3 class="mt">Policies</h3>
+          <ul>
+            {LEGAL_LINKS.filter(l => !l.href.endsWith('partner-agreement')).map(l => <li><a href={l.href}>{l.label}</a></li>)}
+          </ul>
+        </div>
+        <div class="foot-cats">
+          <h3>Celebrations</h3>
+          <ul>
+            {CATEGORIES.map(c => <li><a href={`/celebrations/${c.id}`}>{c.short}</a></li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <section class="foot-services" aria-labelledby="foot-services-title">
+      <h3 id="foot-services-title">Services we offer <span>{app.counts.services}, each bookable on its own</span></h3>
+      <div class="svc-cols">
+        {GROUPS.map(g => (
+          <div>
+            <h4>{g.label}</h4>
+            <ul>{g.services.map(s => <li><a href={`/services/${s.slug}`}>{s.label}</a></li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <div class="foot-legal">
+      <div class="contact">
+        <a href={`mailto:${CONTACT.help}`}><Icon name="Mail" size={17} />{CONTACT.help}</a>
+        <a href={`mailto:${CONTACT.grievance}`}><Icon name="Scale" size={17} />Grievances: {CONTACT.grievance}</a>
+      </div>
+      <p>
+        {e.legalName
+          ? `${e.legalName} (trading as ${e.brandName}). CIN ${e.cin ?? 'to be confirmed'} · GSTIN ${e.gstin ?? 'to be confirmed'}.`
+          : `${e.brandName} is being incorporated as a private limited company under the Companies Act 2013. Its registered legal name, CIN, GSTIN and registered office will be published here as soon as incorporation completes.`}
+        {' '}Masters listed on Sambramo are independent businesses and professionals; Sambramo is the marketplace that connects you, takes payment and holds it. Complaints are acknowledged within {app.grievance.acknowledgeWithinHours} hours and resolved within {app.grievance.resolveWithinDays} days.
+      </p>
+      <PaySecure variant="mini" class="f-pay" />
+      <p class="copy">© {year} Sambramo · Made in Bengaluru · <a href="/legal/terms">Terms</a> · <a href="/legal/privacy">Privacy</a> · <a href="/legal/cancellation">Cancellation &amp; refunds</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot :global(.f-pay) { margin-top: 14px; color: var(--ink-2); }
+  .foot { position: relative; padding-bottom: 40px; background: #fff; overflow: clip; }
+  /* The close of every page is the app's first screen: the splash's flat
+     #5B21A8, white type, its rings and its highlighter — so a visit opens
+     and ends on the same ground. */
+  .signoff { position: relative; padding: clamp(72px, 10vw, 136px) 0; margin-bottom: clamp(40px, 5vw, 64px); overflow: hidden; text-align: center; background: var(--splash); color: #fff; }
+  .so-rings { left: 50%; top: 50%; width: min(1100px, 180vw); aspect-ratio: 1; translate: -50% -50%; --rc: rgba(196, 167, 255, .45); }
+  .so { position: relative; display: grid; gap: 8px; justify-items: center; }
+  .so-1 { font-size: clamp(36px, 7.2vw, 96px); color: #fff; }
+  .so-2 { margin-top: 14px; font-size: clamp(18px, 2.4vw, 28px); font-weight: 500; letter-spacing: -0.005em; color: rgba(255, 255, 255, .94); }
+  .so-hl { padding: 0 .28em; border-radius: .35em; color: #1A0838; font-weight: 800; background: linear-gradient(100deg, var(--hl-1), var(--hl-2)); }
+  .foot-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr); gap: clamp(32px, 5vw, 72px); }
+  .foot-wm { color: var(--am); display: inline-flex; }
+  .foot-tag { margin-top: 14px; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+  .foot-line { margin-top: 8px; color: var(--ink-2); max-width: 38ch; }
+  .foot-stores { display: grid; gap: 16px; margin-top: 22px; }
+  .foot-stores :global(.sp-label) { color: var(--ink-3); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
+  .foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .foot h3 { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 14px; }
+  .foot h3.mt { margin-top: 28px; }
+  .foot ul { display: grid; gap: 9px; }
+  .foot li a { font-size: 15px; font-weight: 600; color: var(--ink-2); transition: color .2s; }
+  .foot li a:hover { color: var(--am); }
+  .foot-services { margin-top: clamp(48px, 6vw, 72px); padding-top: 36px; border-top: 1px solid var(--line); }
+  .foot-services h3 span { text-transform: none; letter-spacing: 0; font-weight: 700; color: var(--ink-3); margin-left: 8px; font-size: 13.5px; }
+  .svc-cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px 24px; }
+  .svc-cols h4 { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 10px; }
+  .svc-cols ul { gap: 7px; }
+  .svc-cols li a { font-size: 14.5px; }
+  .foot-legal { margin-top: 48px; padding: 28px 0 0; border-top: 1px solid var(--line); display: grid; gap: 14px; }
+  .foot-legal p { font-size: 13px; line-height: 1.65; color: var(--ink-3); max-width: 110ch; }
+  .contact { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+  .contact a { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; color: var(--ink-2); }
+  .contact a:hover { color: var(--am); }
+  .copy a { text-decoration: underline; text-underline-offset: 2px; }
+  @media (max-width: 1080px) { .svc-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .foot-top { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) {
+    .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .foot-cats { grid-column: 1 / -1; }
+    .foot-cats ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+    .svc-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

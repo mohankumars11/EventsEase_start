@@ -1,0 +1,110 @@
+---
+/**
+ * "Get the app" — one question, then the right app on the right store.
+ *
+ *   Who are you?  → planning a celebration  → SAMBRAMO
+ *                 → a master / vendor       → SAMBRAMO Partner
+ *   then: Android → Google Play at once; iPhone → the App Store when the
+ *   listing exists; a laptop → both badges and a QR code for the phone.
+ *
+ * Opened by any element with data-get="choose" | "customer" | "partner".
+ * A native <dialog> (top layer), so no ancestor can trap it.
+ */
+import StoreButton from './StoreButton.astro'
+import Qr from './Qr.astro'
+import Icon from './Icon.astro'
+import { STORE, SITE } from '../data/site'
+const abs = (p: string) => new URL(p, SITE.url).href
+const stores = { customer: { play: STORE.customer.play, ios: STORE.customer.ios, apk: STORE.customer.apk }, partner: { play: STORE.partner.play, ios: STORE.partner.ios, apk: STORE.partner.apk } }
+---
+<dialog class="chooser" data-chooser aria-labelledby="ch-title">
+  <script type="application/json" data-stores set:html={JSON.stringify(stores)} />
+  <form method="dialog" class="ch-x"><button aria-label="Close"><Icon name="X" size={22} /></button></form>
+
+  <div class="ch-step" data-ch="choose">
+    <p class="eyebrow plain">Book now</p>
+    <h2 id="ch-title" class="h3">What brings you here?</h2>
+    <p class="muted">We will take you straight to the right download.</p>
+    <div class="ch-opts">
+      <button type="button" class="ch-opt" data-pick="customer">
+        <img src="/art/occ-first-birthday.webp" alt="" width="88" height="88" />
+        <span><b>Book a celebration</b><small><span class="tm">SAMBRAMO</span> — plan, book and pay</small></span>
+        <Icon name="ChevronRight" size={22} />
+      </button>
+      <button type="button" class="ch-opt" data-pick="partner">
+        <img src="/art/svc-catering_food.webp" alt="" width="88" height="88" />
+        <span><b>Join as a master or a vendor</b><small><span class="tm">SAMBRAMO</span> Partner — requests, jobs, earnings</small></span>
+        <Icon name="ChevronRight" size={22} />
+      </button>
+    </div>
+  </div>
+
+  {(['customer', 'partner'] as const).map(who => (
+    <div class="ch-step" data-ch={who} hidden>
+      <button type="button" class="ch-back" data-back><Icon name="ArrowLeft" size={18} />Back</button>
+      <p class="eyebrow plain">{who === 'customer' ? 'For hosts' : 'For masters and vendors'}</p>
+      <h2 class="h3">{who === 'customer' ? <>Book with <span class="tm">SAMBRAMO</span></> : <>Join <span class="tm">SAMBRAMO</span> Partner</>}</h2>
+      <p class="muted">{STORE[who].for}</p>
+      <div class="ch-get">
+        <StoreButton who={who} />
+        <div class="ch-qr"><Qr url={abs(STORE[who].smart)} label="Scan — downloads on your phone" size={128} /></div>
+      </div>
+      <p class="ch-note small muted" data-ios-note hidden><Icon name="Info" size={15} />The iPhone app is coming soon. On Android, it is on Google Play.</p>
+    </div>
+  ))}
+</dialog>
+
+<style>
+  .chooser { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 28px; border: 0; border-radius: 28px; background: #fff; color: var(--ink); box-shadow: 0 40px 90px -30px rgba(20, 4, 54, .6); overflow: auto; }
+  .chooser::backdrop { background: rgba(43, 14, 102, .55); backdrop-filter: blur(4px); }
+  .chooser[open] { animation: ch-in .35s var(--ease); }
+  @keyframes ch-in { from { opacity: 0; translate: 0 14px; scale: .98; } to { opacity: 1; translate: 0 0; scale: 1; } }
+  .ch-x { position: absolute; right: 14px; top: 14px; }
+  .ch-x button { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--am-50); color: var(--am-ink); }
+  .ch-step { display: grid; gap: 8px; }
+  .ch-step .h3 { margin-top: 2px; }
+  .ch-opts { display: grid; gap: 12px; margin-top: 14px; }
+  .ch-opt { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 20px; text-align: left; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); transition: box-shadow .2s, background .2s, scale .4s var(--spring); }
+  .ch-opt:hover { box-shadow: inset 0 0 0 2px var(--am); background: var(--am-50); }
+  .ch-opt:active { scale: .98; }
+  .ch-opt img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 4px var(--am-50); }
+  .ch-opt > span { flex: 1; display: grid; gap: 2px; }
+  .ch-opt b { font-size: 17px; font-weight: 800; }
+  .ch-opt small { font-size: 13.5px; color: var(--ink-2); font-weight: 600; }
+  .ch-opt :global(svg) { color: var(--am); flex: none; }
+  .ch-back { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px 6px 6px; border-radius: 10px; font-size: 14px; font-weight: 800; color: var(--am-ink); background: var(--am-50); margin-bottom: 6px; }
+  .ch-get { display: grid; justify-items: center; gap: 18px; margin-top: 14px; padding: 20px; border-radius: 20px; background: var(--am-50); text-align: center; }
+  .ch-get :global(.badges) { justify-content: center; }
+  .ch-note { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+  @media (max-width: 560px), (pointer: coarse) { .ch-qr { display: none; } }
+</style>
+
+<script>
+  import { platform, storeFor, type Stores, type Who } from '../lib/route'
+  const dlg = document.querySelector<HTMLDialogElement>('[data-chooser]')
+  if (dlg) {
+    const stores = JSON.parse(dlg.querySelector('[data-stores]')!.textContent!) as Stores
+    const show = (step: string) => dlg.querySelectorAll<HTMLElement>('[data-ch]').forEach(el => { el.hidden = el.dataset.ch !== step })
+    const pick = (who: Who) => {
+      const url = storeFor(who, stores)
+      if (url) { window.location.href = url; return }
+      show(who)
+      dlg.querySelectorAll<HTMLElement>('[data-ios-note]').forEach(n => { n.hidden = !(platform() === 'ios' && !stores[who].ios) })
+    }
+    const open = (what: string) => {
+      if (what === 'customer' || what === 'partner') { const url = storeFor(what, stores); if (url) { window.location.href = url; return } }
+      if (!dlg.open) dlg.showModal()
+      if (what === 'customer' || what === 'partner') pick(what); else show('choose')
+    }
+    document.addEventListener('click', e => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-get]')
+      if (t) { e.preventDefault(); open(t.dataset.get!) }
+    })
+    dlg.addEventListener('click', e => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]')
+      if (b) pick(b.dataset.pick as Who)
+      if ((e.target as HTMLElement).closest('[data-back]')) show('choose')
+      if (e.target === dlg) dlg.close()
+    })
+  }
+</script>

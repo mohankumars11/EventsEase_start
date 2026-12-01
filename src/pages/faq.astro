@@ -1,0 +1,168 @@
+---
+/**
+ * Every question, in one place, grouped — the hosts' and partners' FAQs
+ * from data/site.ts plus payments, refunds and rewards, answered from the
+ * app's own policies and offer constants.
+ */
+import Base from '../layouts/Base.astro'
+import PageHero from '../components/PageHero.astro'
+import Icon from '../components/Icon.astro'
+import DownloadBand from '../components/DownloadBand.astro'
+import { HOST_FAQ, PARTNER_FAQ, CONTACT } from '../data/site'
+import { app } from '../lib/data'
+const W = app.rewards.welcome, R = app.rewards.referral
+const rs = (p: number) => `₹${(p / 100).toLocaleString('en-IN')}`
+const MONEY = [
+  { q: 'How do I pay?', a: 'In the app, through Razorpay — UPI, cards, net banking and wallets. You pay SAMBRAMO, never the master directly, and SAMBRAMO never stores your card details.' },
+  { q: 'When do I pay?', a: 'Only after a master accepts your request. Then you choose: block the date with a small token, pay an advance, or pay in full. If you pay an advance, the balance is due 7 days before the event.' },
+  { q: 'Is there a booking fee?', a: 'No. The price shown is the SAMBRAMO price, and no booking fee is added at checkout.' },
+  { q: 'Can I cancel?', a: 'Yes — from My Bookings → the booking → Cancel. What comes back depends on how far away your event is; choosing SAMBRAMO credit gives you more back. See the Refunds page for every case.' },
+  { q: 'How long does a refund take?', a: 'Approved refunds are initiated within 3 working days and reach your original payment method in 5–7 working days. SAMBRAMO credit is instant and lasts 12 months.' },
+  { q: 'What if a master does not turn up?', a: 'Report it in the app (Help → This booking) within 2 hours of the booked start time. You get a 100% refund for that booking, and we try to find you another verified master.' },
+]
+const REWARDS = [
+  { q: 'What do I get when I sign up?', a: `Two welcome scratch cards: ${W.pct}% off your first booking (up to ${rs(W.capPaise)}, valid ${W.days} days) and your first invitation free.` },
+  { q: 'How does refer & earn work?', a: `Your friend signs up with your code before their first booking and gets ${W.pct}% off it. When they have booked, paid for and finished their event — and you have finished one of your own — you get ${R.pct}% off your next event (up to ${rs(R.capPaise)}) and ${R.bonus}% off the one after (up to ${rs(R.bonusCapPaise)}).` },
+  { q: 'Can I use two offers on one booking?', a: 'No — one offer per booking. Offers cannot be combined, exchanged for cash or transferred, and an offer never takes a booking below the master’s own price.' },
+]
+const GROUPS = [
+  { id: 'hosts', icon: 'PartyPopper', title: 'Booking a celebration', short: 'Booking', list: HOST_FAQ },
+  { id: 'money', icon: 'Wallet', title: 'Payments, cancellations and refunds', short: 'Payments & refunds', list: MONEY },
+  { id: 'rewards', icon: 'Gift', title: 'Rewards and offers', short: 'Rewards', list: REWARDS },
+  { id: 'partners', icon: 'Store', title: 'For masters and vendors', short: 'For masters', list: PARTNER_FAQ },
+]
+const ld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: GROUPS.flatMap(g => g.list).map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }]
+---
+<Base title="FAQ" description="Answers about SAMBRAMO: booking a celebration, payments, cancellations and refunds, rewards, and partnering as a master or vendor." jsonld={ld}>
+  <PageHero eyebrow="FAQ" title="Questions," mark="answered plainly." art="sambu" lede="Everything people ask before they plan with SAMBRAMO — or join it as a master. Can’t find yours? Write to us; a person answers." />
+  <section class="section-tight faq-sec">
+    <div class="wrap faq" data-faq>
+      <div class="side">
+        <label class="q-find">
+          <Icon name="Search" size={19} />
+          <span class="sr">Search the questions</span>
+          <input type="search" placeholder="Search questions — try “refund”" autocomplete="off" data-q />
+        </label>
+        <div class="tabs" role="tablist" aria-label="FAQ topics">
+          {GROUPS.map((g, i) => (
+            <button type="button" role="tab" class="tab" id={`t-${g.id}`} aria-controls={g.id} aria-selected={i === 0 ? 'true' : 'false'} data-tab={g.id}>
+              <span class="tab-ic"><Icon name={g.icon} size={18} /></span><span class="tab-t">{g.short}</span><span class="tab-n num" data-n={g.list.length} aria-hidden="true"></span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="groups">
+        {GROUPS.map((g, i) => (
+          <section id={g.id} class:list={['grp', { 'is-on': i === 0 }]} role="tabpanel" aria-labelledby={`h-${g.id}`} data-group={g.id}>
+            <h2 id={`h-${g.id}`} class="grp-h"><span class="grp-ic"><Icon name={g.icon} size={20} /></span>{g.title}</h2>
+            <div class="qas">
+              {g.list.map((f, k) => (
+                <details class="qa" open={k === 0} data-qa={`${f.q} ${f.a}`.toLowerCase()}>
+                  <summary><span class="qa-q">{f.q}</span><span class="qa-x" aria-hidden="true"></span></summary>
+                  <p class="qa-a">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))}
+        <p class="none" data-none hidden>No question matches that. Write to us — a person answers.</p>
+        <div class="still">
+          <span class="still-ic"><Icon name="Headset" size={22} /></span>
+          <div><b>Still stuck?</b><span>Write to <a href={`mailto:${CONTACT.help}`}>{CONTACT.help}</a> or see <a href="/help">Help &amp; contact</a>.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <DownloadBand />
+</Base>
+<style>
+  .faq-sec { padding-top: clamp(28px, 4vw, 56px); }
+  .faq { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: start; }
+  .side { position: sticky; top: 92px; display: grid; gap: 14px; }
+  .q-find { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1.5px var(--line-2); color: var(--ink-3); }
+  .q-find:focus-within { box-shadow: 0 0 0 2px var(--am); }
+  .q-find input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); background: transparent; }
+  .tabs { display: grid; gap: 6px; }
+  .tab { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 16px; text-align: left; font-size: 15px; font-weight: 800; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); transition: background-color .2s, color .2s, box-shadow .2s; }
+  .tab:hover { background: var(--am-50); }
+  .tab-ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 11px; color: var(--am); background: var(--am-50); }
+  .tab-t { flex: 1; min-width: 0; }
+  .tab-n::after { content: attr(data-n); }
+  .tab-n { flex: none; min-width: 26px; padding: 2px 8px; border-radius: 99px; font-size: 12.5px; text-align: center; color: var(--am-ink); background: var(--am-100); }
+  .tab[aria-selected='true'] { color: #fff; background: var(--splash); box-shadow: 0 14px 26px -16px rgba(91, 33, 168, .9); }
+  .tab[aria-selected='true'] .tab-ic { color: var(--splash); background: #fff; }
+  .tab[aria-selected='true'] .tab-n { color: var(--splash); background: #fff; }
+  .groups { display: grid; gap: 40px; min-width: 0; }
+  .grp { scroll-margin-top: 150px; }
+  /* With the script: one topic at a time (all of them while searching). */
+  [data-ready] .grp:not(.is-on) { display: none; }
+  [data-searching] .grp { display: block !important; }
+  [data-searching] .qa:not(.hit) { display: none; }
+  [data-searching] .grp.empty { display: none !important; }
+  .grp-h { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: clamp(22px, 2.4vw, 28px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+  .grp-ic { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 13px; color: #fff; background: var(--splash); }
+  .qas { display: grid; gap: 10px; }
+  .qa { border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line); transition: box-shadow .25s; }
+  .qa[open] { box-shadow: 0 0 0 1.5px var(--am-300), 0 18px 34px -28px rgba(43, 14, 102, .55); }
+  .qa summary { display: flex; align-items: center; gap: 14px; padding: 16px 18px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa-q { flex: 1; min-width: 0; font-size: 16.5px; font-weight: 800; line-height: 1.4; color: var(--ink); }
+  .qa-x { position: relative; width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--am-50); transition: background-color .2s, rotate .3s var(--ease); }
+  .qa-x::before, .qa-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 2.4px; margin: -1.2px 0 0 -6px; border-radius: 2px; background: var(--am); }
+  .qa-x::after { rotate: 90deg; }
+  .qa[open] .qa-x { rotate: 45deg; background: var(--splash); }
+  .qa[open] .qa-x::before, .qa[open] .qa-x::after { background: #fff; }
+  .qa-a { padding: 0 18px 18px; margin-top: -4px; font-size: 15.5px; line-height: 1.65; color: var(--ink-2); max-width: 68ch; }
+  .none { padding: 24px; border-radius: 18px; text-align: center; font-weight: 700; color: var(--ink-2); background: var(--am-50); }
+  .still { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 20px; background: var(--am-50); box-shadow: inset 0 0 0 1px var(--am-200); }
+  .still-ic { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 14px; color: #fff; background: var(--splash); }
+  .still b { display: block; font-size: 16.5px; font-weight: 800; color: var(--am-ink); }
+  .still span { font-size: 14.5px; font-weight: 600; color: var(--ink-2); }
+  .still a { color: var(--am); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 860px) {
+    .faq { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    /* Phone: the search, then the topics as one row of chips that stays under the header. */
+    .side { position: static; }
+    .tabs { position: sticky; top: 68px; z-index: 10; display: flex; gap: 8px; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding: 10px var(--gutter); background: #fff; box-shadow: 0 1px 0 var(--line); scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { width: auto; flex: none; padding: 7px 12px 7px 8px; gap: 8px; font-size: 14px; border-radius: 99px; }
+    .tab-ic { width: 28px; height: 28px; border-radius: 50%; }
+    .tab-n { display: none; }
+    .qa summary { padding: 14px 16px; }
+    .qa-q { font-size: 15.5px; }
+    .qa-a { padding: 0 16px 16px; font-size: 15px; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-faq]').forEach(root => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')]
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-group]')]
+    const input = root.querySelector<HTMLInputElement>('[data-q]')
+    const none = root.querySelector<HTMLElement>('[data-none]')
+    root.dataset.ready = ''
+    const show = (id: string, scroll = false) => {
+      tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === id)))
+      groups.forEach(g => g.classList.toggle('is-on', g.dataset.group === id))
+      const t = tabs.find(x => x.dataset.tab === id)
+      t?.parentElement?.scrollTo({ left: t.offsetLeft - 16, behavior: 'smooth' })
+      if (scroll) root.querySelector<HTMLElement>(`[data-group="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+    tabs.forEach(t => t.addEventListener('click', () => { if (input) { input.value = ''; input.dispatchEvent(new Event('input')) } show(t.dataset.tab!, innerWidth <= 860); history.replaceState(null, '', `#${t.dataset.tab}`) }))
+    const fromHash = () => { const id = location.hash.slice(1); if (groups.some(g => g.dataset.group === id)) show(id) }
+    fromHash(); addEventListener('hashchange', fromHash)
+    input?.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase()
+      if (!q) { delete root.dataset.searching; if (none) none.hidden = true; groups.forEach(g => g.classList.remove('empty')); return }
+      root.dataset.searching = ''
+      let total = 0
+      groups.forEach(g => {
+        let n = 0
+        g.querySelectorAll<HTMLDetailsElement>('[data-qa]').forEach(d => { const hit = d.dataset.qa!.includes(q); d.classList.toggle('hit', hit); if (hit) { n++; d.open = true } })
+        g.classList.toggle('empty', n === 0)
+        total += n
+      })
+      if (none) none.hidden = total > 0
+    })
+  })
+</script>

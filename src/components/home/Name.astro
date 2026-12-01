@@ -1,0 +1,29 @@
+---
+/**
+ * The name. ಸಂಭ್ರಮ (sambhrama) is Kannada for a celebration, social or
+ * religious — and for the joy of one, the kind you feel in your skin
+ * (Alar Kannada–English dictionary). The page that uses this sets
+ * `kannada` on Base so the two glyph clusters load, subset to just them.
+ */
+---
+<section class="section name" aria-labelledby="name-title">
+  <div class="wrap name-in">
+    <p class="eyebrow plain center">Why “Sambramo”</p>
+    <h2 id="name-title" class="kn reveal-scale" lang="kn">ಸಂಭ್ರಮ</h2>
+    <p class="say"><span>sam · bhra · ma</span><span class="dot" aria-hidden="true">●</span><span>Kannada</span></p>
+    <p class="mean">A celebration, social or religious — and the joy of one, so big you <span class="hl">feel it in your skin</span>.</p>
+    <p class="lede">We named the app after the feeling, not the logistics. The logistics are our job: the calls, the comparisons, the advances, the “where are you?”. The feeling is yours to keep.</p>
+  </div>
+</section>
+<style>
+  .name { text-align: center; overflow: clip; }
+  .name-in { display: grid; justify-items: center; }
+  .kn { margin-top: 12px; font-family: 'Noto Sans Kannada', 'Nirmala UI', 'Kannada Sangam MN', 'Tunga', sans-serif; font-weight: 800; font-size: clamp(96px, 20vw, 260px); line-height: 1.12; letter-spacing: 0;
+    background: linear-gradient(100deg, var(--splash) 0%, var(--brand) 30%, #A855F7 52%, #DB2777 76%, var(--splash) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    background-size: 200% 100%; animation: flow 12s ease-in-out infinite alternate; }
+  @keyframes flow { to { background-position: 100% 0; } }
+  .say { display: flex; gap: 12px; align-items: center; margin-top: 4px; font-size: 15px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+  .say .dot { font-size: 6px; color: var(--ring); }
+  .mean { margin-top: 22px; max-width: 26ch; font-size: clamp(26px, 3.4vw, 42px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; text-wrap: balance; }
+  .name .lede { margin-top: 18px; }
+</style>

@@ -1,0 +1,57 @@
+---
+/**
+ * How a customer pays — with Razorpay's own logo, exactly as the app
+ * shows it where the customer pays (customer ui/RazorpayLogo.jsx, path
+ * for path from razorpay.com; synced, never redrawn). "Secured by
+ * Razorpay" is a fact a customer can check: every payment goes through it.
+ *
+ * The methods are the ones the site already lists (/safety): UPI, cards,
+ * net banking, wallets — as symbols, not as third-party marks.
+ *
+ *   <PaySecure />               the full strip (logo, methods, the promise)
+ *   <PaySecure variant="mini" /> one line: "Payments secured by [Razorpay]"
+ *   <PaySecure variant="dark" /> on the splash purple
+ */
+import Icon from './Icon.astro'
+import app from '../data/app.json'
+interface Props { variant?: 'full' | 'mini' | 'dark'; class?: string }
+const { variant = 'full', class: cls = '' } = Astro.props
+const METHODS = [['Smartphone', 'UPI'], ['CreditCard', 'Cards'], ['Landmark', 'Net banking'], ['Wallet', 'Wallets']]
+---
+{variant === 'mini'
+  ? <p class:list={['ps-mini', cls]}><Icon name="Lock" size={14} stroke={2.4} />Payments secured by <span class="ps-logo" set:html={app.razorpay.word} /></p>
+  : (
+    <div class:list={['ps', { 'ps-dark': variant === 'dark' }, cls]}>
+      <div class="ps-head">
+        <span class="ps-lock" aria-hidden="true"><Icon name="ShieldCheck" size={22} stroke={2.2} /></span>
+        <span class="ps-t"><small>Payments secured by</small><span class="ps-logo" set:html={app.razorpay.word} /></span>
+      </div>
+      <ul class="ps-m" aria-label="Ways to pay">
+        {METHODS.map(([i, t]) => <li><Icon name={i} size={16} stroke={2.2} />{t}</li>)}
+      </ul>
+      <p class="ps-line"><b>You pay SAMBRAMO, never a stranger.</b> We hold it and release it to the master after your event. Your card details are never stored by us.</p>
+    </div>
+  )}
+
+<style>
+  .ps { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 22px; align-items: center; padding: 18px 20px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 36px -30px rgba(7, 38, 84, .55); }
+  .ps-head { display: flex; align-items: center; gap: 12px; }
+  .ps-lock { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 14px; color: #fff; background: #072654; }
+  .ps-t { display: grid; gap: 3px; }
+  .ps-t small { font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+  .ps-logo { display: inline-flex; }
+  .ps-logo :global(svg) { width: auto; height: 22px; }
+  .ps-m { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .ps-m li { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 99px; font-size: 13.5px; font-weight: 800; color: #072654; background: #EEF5FF; box-shadow: inset 0 0 0 1px #D6E6FF; }
+  .ps-m :global(svg) { color: #3395FF; }
+  .ps-line { grid-column: 1 / -1; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+  .ps-line b { color: var(--ink); font-weight: 800; }
+  .ps-dark { background: rgba(255, 255, 255, .96); }
+  .ps-mini { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 13.5px; font-weight: 700; color: inherit; }
+  .ps-mini .ps-logo :global(svg) { height: 17px; }
+  @media (max-width: 720px) {
+    .ps { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+    .ps-m { justify-content: flex-start; }
+    .ps-logo :global(svg) { height: 19px; }
+  }
+</style>

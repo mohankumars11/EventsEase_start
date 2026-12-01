@@ -1,0 +1,18 @@
+---
+/**
+ * The top of the home page: the splash, at the scale of a website, with
+ * the app working beside it — the site's one phone format (PhoneBand).
+ * The phone plays one complete booking, from the app's Home to "all done".
+ */
+import PhoneBand from '../PhoneBand.astro'
+import AppPhone from '../AppPhone.astro'
+import { SITE } from '../../data/site'
+---
+<PhoneBand id="hero" top h1
+  statement={['Celebrate more.', 'Chase no one.']}
+  hl="Event Booking" tail="Done In Minutes"
+  hooks={['Be in the photos, not on the phone.', '₹0 to ask. Pay only after a yes.', 'Masters come to you, live.', 'Your money waits till the day is done.']}
+  sub="Tell us the occasion. Verified masters near you reply live with exact prices — compare, chat, pick one. Your money stays safe with us until the day is done. <b>You just be there.</b>"
+  ticks={[['CheckCircle2', '₹0 to request'], ['ShieldCheck', 'Pay after a master accepts'], ['MapPin', `Live in ${SITE.city}`]]}>
+  <AppPhone layout="hero" id="hero-phone" />
+</PhoneBand>

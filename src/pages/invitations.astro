@@ -1,0 +1,74 @@
+---
+/**
+ * Invitations & RSVP — what the app's invitation builder does, in its own
+ * words (InviteNew.jsx RSVP_INCLUDES, the free-invitation voucher, the
+ * Terms' invitation clause). Designs exist for every occasion.
+ */
+import Base from '../layouts/Base.astro'
+import PageHero from '../components/PageHero.astro'
+import Icon from '../components/Icon.astro'
+import DownloadBand from '../components/DownloadBand.astro'
+import { app, artSrc, occasionArt, OCCASIONS } from '../lib/data'
+import { COUNTS } from '../data/site'
+const F = app.rewards.freeInvite
+const ICONS = ['Image', 'MessageCircle', 'Users', 'Bus', 'MessageSquare']
+const clause = (app.policies as any).terms.sections.find((s: any) => /invitation/i.test(s.h))
+const cards = ['housewarming-ceremony', 'first-birthday', 'wedding-reception', 'naming-ceremony', 'engagement-ceremony', 'wedding-anniversary', 'baby-shower', 'diwali-celebration']
+  .map(id => OCCASIONS.find(o => o.id === id)).filter(Boolean).map(o => ({ ...o!, art: occasionArt(o!.id) }))
+---
+<Base title="Invitations & RSVP" description={`Invitations made for all ${COUNTS.occasions} occasions, with one-tap WhatsApp RSVP, a live headcount and guest care — in the SAMBRAMO app. Your first invitation is free.`}>
+  <PageHero eyebrow="Invitations & RSVP" title="An invitation for" mark="every occasion." art="occ-wedding-reception"
+    lede={`Designs made for all ${COUNTS.occasions} occasions, ready in a tap. Send it on WhatsApp, and every reply lands in one live list — who is coming, what they eat, who needs a pickup.`} />
+
+  <section class="section-tight" aria-labelledby="ic-title">
+    <div class="wrap">
+      <h2 id="ic-title" class="sr">Invitation designs</h2>
+      <ul class="deck">
+        {cards.map((c, i) => (
+          <li class="iv reveal" style={`--r:${[-3, 2, -1.5, 2.5, -2, 1.5, -2.5, 1][i]}deg`}>
+            {c.art && <img src={artSrc(c.art)} alt="" width="160" height="160" loading="lazy" />}
+            <small>You’re invited</small>
+            <b>{c.name}</b>
+            <span class="rsvp">RSVP on WhatsApp</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="inc-title">
+    <div class="wrap">
+      <div class="head"><p class="eyebrow">What every invitation includes</p><h2 id="inc-title" class="h2">More than a card.<br /><span class="hl">A guest list that runs itself.</span></h2></div>
+      <ul class="inc">
+        {app.inviteIncludes.map((t, i) => <li class="card reveal"><span class="disc"><Icon name={ICONS[i] ?? 'Check'} /></span><b>{t}</b></li>)}
+      </ul>
+      <div class="free card">
+        <span class="disc"><Icon name="Gift" /></span>
+        <div><b>{F.title}</b><small>{F.what} — a welcome gift when you sign up, valid {F.days} days.</small></div>
+        <a class="btn btn-soft" href="/rewards">See rewards</a>
+      </div>
+      {clause && <p class="clause small muted"><Icon name="Info" size={15} />{clause.p[0]}</p>}
+    </div>
+  </section>
+  <DownloadBand title="Send your first invitation free." />
+</Base>
+<style>
+  .deck { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; padding: 10px 0; }
+  .iv { display: grid; justify-items: center; gap: 6px; padding: 18px 14px 16px; border-radius: 22px; text-align: center; background: linear-gradient(170deg, #fff, #F8F4FF); box-shadow: 0 0 0 1px var(--am-200), 0 24px 44px -32px rgba(43, 14, 102, .6); rotate: var(--r); transition: rotate .5s var(--spring), translate .5s var(--spring); }
+  .iv:hover { rotate: 0deg; translate: 0 -6px; }
+  .iv img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 5px #fff, 0 0 0 6px var(--am-200); }
+  .iv small { margin-top: 6px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #DB2777; }
+  .iv b { font-size: 17px; font-weight: 800; }
+  .rsvp { margin-top: 6px; padding: 7px 12px; border-radius: 10px; background: #16A34A; color: #fff; font-size: 12.5px; font-weight: 800; }
+  .inc { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .inc li { display: grid; gap: 12px; align-content: start; padding: 20px; }
+  .inc .disc { background: var(--am-50); color: var(--am); }
+  .inc b { font-size: 16px; font-weight: 800; line-height: 1.35; }
+  .free { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 20px; background: linear-gradient(120deg, #F3ECFF, #FCE7F3); box-shadow: 0 0 0 1px var(--am-200); }
+  .free .disc { background: #fff; color: #DB2777; }
+  .free > div { flex: 1; display: grid; gap: 2px; } .free b { font-size: 18px; font-weight: 800; } .free small { font-size: 14.5px; color: var(--ink-2); }
+  .clause { display: flex; gap: 8px; align-items: flex-start; margin-top: 16px; }
+  @media (max-width: 1020px) { .inc { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); } .inc { grid-template-columns: repeat(2, minmax(0, 1fr)); } .free { flex-wrap: wrap; } }
+  @media (max-width: 420px) { .inc { grid-template-columns: minmax(0, 1fr); } }
+</style>

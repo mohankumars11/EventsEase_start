@@ -1,0 +1,91 @@
+---
+/**
+ * Money, held. The app's light-mint trust surface (Checkout's EscrowLive:
+ * steps lighting one by one), the cancellation ladder from the app's own
+ * policy (data/policies.js LADDER), and the six promises the app's Home
+ * makes.
+ */
+import Icon from '../Icon.astro'
+import PaySecure from '../PaySecure.astro'
+import { app } from '../../lib/data'
+import { PROMISES } from '../../data/site'
+interface Props { promises?: boolean }
+const { promises = true } = Astro.props
+const tone = (k: number) => (k < 2 ? 'g' : k < 4 ? 'a' : 's')
+const FLOW = [['Wallet', 'You pay', 'After a master accepts — token, advance or full'], ['ShieldCheck', 'Sambramo holds it', 'Not the master. Not a stranger’s UPI.'], ['PartyPopper', 'Your event happens', 'They arrive, they deliver, you celebrate'], ['HandCoins', 'The master is paid', 'Released after the event, usually within a day']]
+---
+<section class="section escrow" id="money" aria-labelledby="escrow-title">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Your money, held safely</p>
+      <h2 id="escrow-title" class="h2">You never pay a stranger.<br /><span class="hl">You pay Sambramo — and we wait.</span></h2>
+    </div>
+    <div class="esc-grid">
+      <div class="flow reveal">
+        <ol>
+          {FLOW.map(([ic, t, d], k) => (
+            <li style={`--k:${k}`}>
+              <span class="node"><Icon name={ic} size={22} /></span>
+              <span><b>{t}</b><small>{d}</small></span>
+            </li>
+          ))}
+        </ol>
+        <div class="flow-k"><PaySecure variant="mini" /></div>
+      </div>
+      <div class="ladder card reveal">
+        <p class="h4">If you cancel</p>
+        <p class="small muted">From the app’s cancellation policy — the same table every screen quotes.</p>
+        <ol>
+          {app.ladder.map((r, k) => (
+            <li class={tone(k)}>
+              <span class="dot" />
+              <span class="when">{r.when}</span>
+              <span class="what"><b>{r.refund}</b>{r.credit && <em> · {r.credit}</em>}</span>
+              {r.note && <small>{r.note}</small>}
+            </li>
+          ))}
+        </ol>
+        <p class="ok-line"><Icon name="RotateCcw" size={16} />If a master cancels or doesn’t turn up — everything back, and we’ll find you another.</p>
+        <a href="/legal/cancellation" class="btn btn-ghost">Read the full policy<Icon name="ArrowRight" size={18} /></a>
+      </div>
+    </div>
+    {promises && (
+      <ul class="promises">
+        {PROMISES.map(p => <li class="reveal"><span class="disc"><Icon name={p.icon} /></span><span><b>{p.title}</b><small>{p.body}</small></span></li>)}
+      </ul>
+    )}
+  </div>
+</section>
+<style>
+  .esc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(14px, 2vw, 24px); align-items: stretch; }
+  .flow { padding: clamp(24px, 3vw, 36px); border-radius: var(--r-xl); background: linear-gradient(160deg, #EFFBF4 0%, var(--ok-tint) 100%); box-shadow: inset 0 0 0 1px #CDEFDB; display: flex; flex-direction: column; }
+  .flow ol { position: relative; display: grid; gap: 22px; }
+  .flow ol::before { content: ''; position: absolute; left: 25px; top: 20px; bottom: 20px; width: 3px; border-radius: 3px; background: #CDEFDB; }
+  .flow li { position: relative; display: flex; gap: 16px; align-items: center; }
+  .node { position: relative; z-index: 1; width: 52px; height: 52px; border-radius: 17px; display: grid; place-items: center; flex: none; background: #fff; color: var(--ok-ink); box-shadow: 0 0 0 1px #CDEFDB; animation: node 6s infinite both; animation-delay: calc(var(--k) * 1.2s); }
+  @keyframes node { 0% { background: #fff; color: var(--ok-ink); scale: 1; } 6% { background: var(--ok); color: #fff; scale: 1.08; box-shadow: 0 10px 22px -10px rgba(11, 107, 61, .9); } 18%, 76% { background: var(--ok); color: #fff; scale: 1; } 90%, 100% { background: #fff; color: var(--ok-ink); } }
+  .flow b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; color: #0B4F2A; }
+  .flow small { display: block; font-size: 14.5px; font-weight: 600; color: var(--ok-ink); opacity: .9; }
+  .flow-k { margin-top: auto; padding-top: 26px; display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 700; color: var(--ok-ink); }
+  .ladder { padding: clamp(22px, 3vw, 32px); }
+  .ladder ol { position: relative; display: grid; gap: 14px; margin-top: 18px; padding-left: 22px; border-left: 2px dashed var(--am-200); }
+  .ladder li { position: relative; display: grid; gap: 1px; }
+  .ladder .dot { position: absolute; left: -30px; top: 5px; width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 3px #fff; }
+  .ladder .g .dot { background: var(--ok-2); } .ladder .a .dot { background: var(--brand-2); } .ladder .s .dot { background: #94A3B8; }
+  .ladder .when { font-size: 14.5px; font-weight: 800; }
+  .ladder .what { font-size: 14.5px; } .ladder .g b { color: var(--ok-ink); } .ladder .a b { color: var(--brand); } .ladder .s b { color: #475569; }
+  .ladder em { font-style: normal; font-weight: 700; color: var(--am); }
+  .ladder small { font-size: 12.5px; color: var(--ink-3); font-weight: 600; }
+  .ok-line { display: flex; gap: 8px; align-items: flex-start; margin-top: 18px; padding: 12px 14px; border-radius: 14px; background: var(--ok-tint); color: #0B4F2A; font-size: 14px; font-weight: 700; }
+  .ok-line :global(svg) { flex: none; margin-top: 2px; }
+  .ladder .btn-ghost { margin-top: 10px; padding-left: 0; }
+  .promises { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: clamp(28px, 4vw, 48px); }
+  .promises li { display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: var(--r); background: #fff; box-shadow: var(--hair); }
+  .promises .disc { background: var(--am-50); color: var(--am); }
+  .promises li:nth-child(3n + 2) .disc { background: var(--ok-tint); color: var(--ok-ink); }
+  .promises li:nth-child(3n) .disc { background: var(--rose-tint); color: var(--rose); }
+  .promises b { display: block; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+  .promises small { display: block; margin-top: 2px; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+  @media (max-width: 900px) { .esc-grid { grid-template-columns: minmax(0, 1fr); } .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .promises { grid-template-columns: minmax(0, 1fr); } }
+</style>

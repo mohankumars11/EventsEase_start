@@ -1,0 +1,140 @@
+---
+/**
+ * The partner side. The rules in "What you are agreeing to" are the
+ * partner agreement's own cards (config/partnerTerms.js PARTNER_RULES,
+ * version stamped), so the site promises exactly what the signed terms say.
+ */
+import Base from '../layouts/Base.astro'
+import Icon from '../components/Icon.astro'
+import StoreButton from '../components/StoreButton.astro'
+import BookNow from '../components/BookNow.astro'
+import AppPhone from '../components/AppPhone.astro'
+import PhoneBand from '../components/PhoneBand.astro'
+import Problems from '../components/home/Problems.astro'
+import BeforeSunrise from '../components/home/BeforeSunrise.astro'
+import DownloadBand from '../components/DownloadBand.astro'
+import { GROUPS, app, artSrc, serviceArt } from '../lib/data'
+import { PARTNER_STEPS, PARTNER_FAQ, COUNTS } from '../data/site'
+const RULE_ICON: Record<string, string> = { percent: 'Percent', phone: 'PhoneCall', clock: 'Clock3', wallet: 'Wallet', check: 'CheckCircle2', badge: 'BadgeCheck', map: 'Navigation', undo: 'Undo2', alert: 'AlertTriangle', ban: 'Ban' }
+const JOB = [
+  ['Inbox', 'A request reaches you', 'The customer’s date, place, guests and what they picked — sent to you alone first, with a reply-by time (30 minutes when the event is within two days).'],
+  ['CheckCircle2', 'Accept, or send your quote', 'Accept it as asked, or reply with your own quotation for more hours or extras. The earning shown is what reaches you.'],
+  ['Wallet', 'They pay — the job is yours', 'The customer pays Sambramo only after you accept. Their number and the chat open at once: call or message within 10 minutes.'],
+  ['MessageCircle', 'Agree the details in Messages', 'Timings, colours, changes and references stay in the job’s chat, so both of you have a record.'],
+  ['Navigation', 'Event day: start the trip', 'Tap Start trip when you leave and follow the map. The customer sees you arriving on that trip only — never your home or shop.'],
+  ['HandCoins', 'Done → paid', 'Mark the job done. Your earning is released from escrow to your bank after the event, usually within a day.'],
+]
+const faq = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: PARTNER_FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }]
+---
+<Base title="Partner with Sambramo" description="For photographers, caterers, priests, decorators, DJs, makeup artists, drivers and crews in Bengaluru: get real requests with the date, place and guests decided. No joining fee. Paid after the job from money held before you set out." jsonld={faq}>
+  <PhoneBand id="partner-app" top h1 who="partner"
+    statement={['Your craft.', 'Your rates.']}
+    hl="Requests," tail="Not Leads"
+    hooks={['₹0 to join. No monthly fee.', 'See what you earn before you say yes.', 'Paid after the event — straight to your bank.', 'Your home and shop are never shown.']}
+    sub="If you make celebrations happen — the food, the flowers, the photos, the rituals, the stage, the drive — Sambramo brings you customers who have already decided the date, the place and the guest count. <b>You choose what to accept.</b>"
+    ticks={[['IndianRupee', '₹0 to join, no monthly fee'], ['Inbox', 'A request comes to you alone first'], ['UserCheck', 'A person reviews your listing in 24 h']]}>
+    <AppPhone layout="hero" app="partner" id="partner-phone" />
+  </PhoneBand>
+
+  <BeforeSunrise cta={false} />
+
+  <section class="section-tight" aria-labelledby="pp-title">
+    <div class="wrap head center">
+      <p class="eyebrow">What changes for you</p>
+      <h2 id="pp-title" class="h2">The usual way costs you.<br /><span class="hl">This way pays you.</span></h2>
+    </div>
+  </section>
+  <div class="pp"><Problems only="partner" heading={false} /></div>
+
+  <section class="section how" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">How a job works</p>
+        <h2 id="how-title" class="h2">From a request to your bank,<br /><span class="hl">in six steps.</span></h2>
+      </div>
+      <ol class="job-steps">
+        {JOB.map(([ic, t, d], i) => <li class="reveal"><span class="disc"><Icon name={ic} /></span><span class="num k">{String(i + 1).padStart(2, '0')}</span><h3 class="h4">{t}</h3><p>{d}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section-tight trades" aria-labelledby="tr-title">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Who can join</p>
+        <h2 id="tr-title" class="h2">{COUNTS.services} trades.<br /><span class="hl">List up to {COUNTS.maxTrades} — your best.</span></h2>
+        <p class="lede">A shorter list you can deliver earns more than a long one you cannot. Everything you list is a promise Sambramo makes to a customer on your behalf.</p>
+      </div>
+      <div class="tr-grid">
+        {GROUPS.map(g => (
+          <div class="tr-g">
+            <h3>{g.label}</h3>
+            <ul>{g.services.map(s => <li><a href={`/services/${s.slug}`}><span set:html={s.icon} />{s.label}</a></li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section join" id="join" aria-labelledby="join-title">
+    <div class="wrap">
+      <div class="head center">
+        <p class="eyebrow">How to join</p>
+        <h2 id="join-title" class="h2">Five steps, all in the partner app.</h2>
+      </div>
+      <ol class="jn">
+        {PARTNER_STEPS.map(s => <li class="reveal"><span class="n">{s.n}</span><h3 class="h4">{s.title}</h3><p>{s.body}</p></li>)}
+      </ol>
+      <div class="jn-cta"><BookNow who="partner" /><StoreButton who="partner" center /></div>
+    </div>
+  </section>
+
+  <section class="section rules" aria-labelledby="rules-title">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">What you are agreeing to, in plain words</p>
+        <h2 id="rules-title" class="h2">No surprises later.<br /><span class="hl">Here are the rules that bite.</span></h2>
+        <p class="lede">These are the cards from the partner agreement you sign in the app (version {app.partner.version}). The full agreement is on its own page, word for word.</p>
+      </div>
+      <ul class="rl">
+        {app.partner.rules.map(r => <li class="card reveal"><span class="disc"><Icon name={RULE_ICON[r.icon] ?? 'Info'} /></span><h3 class="h4">{r.title}</h3><p>{r.body}</p></li>)}
+      </ul>
+      <p class="rl-more"><a class="btn btn-soft" href="/legal/partner-agreement">Read the full partner agreement<Icon name="ArrowRight" size={18} /></a></p>
+    </div>
+  </section>
+
+  <section class="section-tight faq" aria-labelledby="pfaq-title">
+    <div class="wrap-narrow">
+      <h2 id="pfaq-title" class="h2 center">Questions partners ask</h2>
+      <div class="faqs">
+        {PARTNER_FAQ.map((f, i) => <details class="fold" open={i === 0}><summary>{f.q}<Icon name="ChevronDown" class="chev" /></summary><div class="fold-body prose"><p>{f.a}</p></div></details>)}
+      </div>
+    </div>
+  </section>
+  <DownloadBand title="Get your first request on Sambramo." id="get" sub="Requests, jobs, chat, the event-day trip and your earnings all live in the Sambramo Partner app. No joining fee, no monthly fee." />
+</Base>
+<style>
+  .pp :global(.ps) { padding-top: 0; }
+  .how { background: linear-gradient(180deg, #fff, var(--am-50) 40%, #fff); }
+  .tr-grid { columns: 3 260px; column-gap: 16px; }
+  .tr-g { break-inside: avoid; margin-bottom: 16px; padding: 20px; border-radius: var(--r-lg); box-shadow: var(--hair); }
+  .tr-g h3 { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
+  .tr-g ul { display: grid; gap: 4px; }
+  .tr-g a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-inline: -10px; border-radius: 12px; font-weight: 700; font-size: 15.5px; }
+  .tr-g a:hover { background: var(--am-50); color: var(--am-ink); }
+  .tr-g a span { display: grid; color: var(--am); } .tr-g :global(svg) { width: 19px; height: 19px; }
+  .jn { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .jn li { padding: 22px; border-radius: var(--r-lg); background: #fff; box-shadow: var(--lift); }
+  .jn .n { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--am); color: #fff; font-weight: 800; font-size: 17px; box-shadow: var(--lift-am); }
+  .jn .h4 { margin-top: 14px; } .jn p { margin-top: 6px; color: var(--ink-2); font-size: 14.5px; }
+  .jn-cta { margin-top: 32px; display: grid; justify-items: center; gap: 18px; }
+  .rl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .rl li { padding: 22px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; }
+  .rl .disc { grid-row: span 2; background: var(--am-50); color: var(--am); }
+  .rl li:nth-child(6) .disc { background: var(--rose-tint); color: var(--rose); }
+  .rl li:last-child .disc, .rl li:nth-child(9) .disc { background: var(--am-100); color: var(--brand); }
+  .rl p { color: var(--ink-2); font-size: 15.5px; }
+  .rl-more { margin-top: 24px; }
+  .faqs { margin-top: 28px; }
+  @media (max-width: 680px) { .rl, .job-steps, .jn { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,217 @@
+---
+/**
+ * "The day, as it should be" — the same celebration, told hour by hour,
+ * the Sambramo way. Pick an occasion and type whose day it is; the story is
+ * retold with their name. Every moment belongs to a service the app really
+ * plans for that occasion (its `must` / `often` lists, checked below), so
+ * the story never promises a master the app would not have asked.
+ *
+ * As you scroll, the section passes from morning to evening in the splash's
+ * light amethyst, and the splash ring travels down the timeline as a pulse.
+ * Without script the first story reads in full.
+ */
+import Icon from '../Icon.astro'
+import Toran from '../Toran.astro'
+import StoreButton from '../StoreButton.astro'
+import BookNow from '../BookNow.astro'
+import { OCCASIONS, SERVICE, artSrc, serviceArt } from '../../lib/data'
+
+type Mo = [time: string, svc: string, moment: string, relief: string]
+const CLOSE = (t: string, line = 'Lights off. Nothing left to settle.'): Mo => [t, '', line, 'Every master is paid from money Sambramo already held. Nobody to chase.']
+const STORIES: { id: string; label: string; who: string; title: string; mos: Mo[] }[] = [
+  { id: 'milestone-birthday', label: 'A 60th birthday', who: 'Amma', title: '{np} 60th', mos: [
+    ['7:00 am', 'priest_rituals', 'A small pooja for {n}, before the house wakes up.', 'The priest arrived with everything for it. You didn’t make a single call.'],
+    ['10:00 am', 'decoration_floral', 'The hall fills with marigold and jasmine.', 'Colours you picked once, in the app, weeks ago.'],
+    ['12:30 pm', 'catering_food', 'Lunch is served hot and on time — veg, exactly as asked.', 'The menu was written for this day, and the caterer quoted for exactly it.'],
+    ['4:00 pm', 'cake_desserts', '{n} cuts the cake while everyone sings, slightly off-key.', 'It arrived two hours early, as promised.'],
+    ['6:30 pm', 'photography', 'Three generations in one frame. You’re in it.', 'The photographer has been there since the pooja.'],
+    ['8:00 pm', 'live_entertainment', 'The old songs come back. Someone starts dancing.', 'The singers found the hall on the live map.'],
+    CLOSE('10:30 pm'),
+  ] },
+  { id: 'first-birthday', label: 'A first birthday', who: 'Ananya', title: '{np} first birthday', mos: [
+    ['9:00 am', 'decoration_floral', 'Balloons in {np} colours, all the way to the door.', 'The décor team was on the map from eight.'],
+    ['11:30 am', 'photography', 'The first wobbly steps, caught on camera — while you watch them.', 'Not on your phone. In front of you.'],
+    ['1:00 pm', 'catering_food', 'Lunch is served while you hold the baby.', 'The cook asked about every diet in the family, in the app’s chat.'],
+    ['4:30 pm', 'cake_desserts', '{n} meets a first cake. Face first.', 'Eggless, as you asked. Delivered two hours before.'],
+    ['5:30 pm', 'live_entertainment', 'Thirty small guests, completely silent. The magician has them.', 'Booked for exactly the hour you chose.'],
+    ['7:30 pm', 'gifts_favours', 'Every little guest goes home holding a return gift.', 'Counted from your RSVPs, packed before the party.'],
+    CLOSE('9:00 pm'),
+  ] },
+  { id: 'housewarming-ceremony', label: 'A new home', who: 'Kavya', title: '{np} new home', mos: [
+    ['5:45 am', 'priest_rituals', 'The milk boils over at the auspicious minute.', 'The priest fixed the muhurtham with you, and came with the samagri.'],
+    ['7:30 am', 'decoration_floral', 'Mango leaves and marigold at the door of {np} new home.', 'Hung before the first guest rang the bell.'],
+    ['9:00 am', 'photography', 'The first step inside, captured — the whole family behind it.', 'Every ritual, in order, without anyone asking.'],
+    ['12:00 pm', 'catering_food', 'Lunch on banana leaves for everyone who came to bless the house.', 'Veg, as asked — never guessed.'],
+    ['3:00 pm', 'gifts_favours', 'Every guest leaves with a little something from the new home.', 'Chosen once, delivered the day before.'],
+    CLOSE('6:00 pm', 'The house is quiet, and finally yours.'),
+  ] },
+  { id: 'wedding-ceremony', label: 'A wedding', who: 'Priya', title: '{np} wedding', mos: [
+    ['4:30 am', 'bridal_makeup_hair', '{np} first look in the mirror.', 'The artist came to the room on time, with the look from the trial.'],
+    ['6:00 am', 'decoration_floral', 'The mantap is ready before the families arrive.', 'Set up through the night, checked in on the app.'],
+    ['7:45 am', 'priest_rituals', 'The muhurtham, exactly on time.', 'The priest was on the map since five.'],
+    ['9:00 am', 'photography', 'Every ritual and every relative, kept.', 'Two families, one shot list, agreed in the chat.'],
+    ['12:30 pm', 'catering_food', 'Lunch the way both families eat.', 'One menu, written for the wedding; every caterer quoted for exactly it.'],
+    ['6:00 pm', 'passenger_transport', 'The elders are driven home, waving from the car.', 'Every car booked with everything else.'],
+    CLOSE('11:00 pm', 'The last guest leaves. You haven’t touched your phone all day.'),
+  ] },
+]
+/* The story may only use services the app plans for that occasion. */
+for (const s of STORIES) {
+  const o = OCCASIONS.find(x => x.id === s.id)
+  if (!o) throw new Error(`DayStory: occasion ${s.id} is not in the app's catalogue`)
+  for (const [, svc] of s.mos) if (svc && !o.must.includes(svc) && !o.often.includes(svc)) throw new Error(`DayStory: ${s.id} has no ${svc} in the app's plan`)
+}
+const poss = (n: string) => (/s$/i.test(n) ? `${n}’` : `${n}’s`)
+const fill = (t: string, who: string) => t.replace(/\{np\}/g, `<span data-np>${poss(who)}</span>`).replace(/\{n\}/g, `<span data-n>${who}</span>`)
+const first = STORIES[0]
+---
+<section class="story" id="day" aria-labelledby="day-title" data-story-root>
+  <Toran />
+  <div class="wrap">
+    <div class="head center">
+      <p class="eyebrow">The same day, with Sambramo</p>
+      <h2 id="day-title" class="h2"><span data-title set:html={fill(first.title, first.who)} />,<br /><span class="hl">the way it should be.</span></h2>
+      <p class="lede">Every hour below is something Sambramo arranged before the day began. Make it yours:</p>
+    </div>
+
+    <form class="pick" onsubmit="return false" aria-label="Make the story yours">
+      <div class="occs" role="radiogroup" aria-label="What are you celebrating?">
+        {STORIES.map((s, i) => (
+          <label class="oc">
+            <input type="radio" name="story" value={s.id} data-who={s.who} data-title-t={s.title} checked={i === 0} />
+            <img src={artSrc(`occ-${s.id}`)} alt="" width="56" height="56" loading="lazy" />
+            <span>{s.label}</span>
+          </label>
+        ))}
+      </div>
+      <label class="who">
+        <span>Whose day is it?</span>
+        <input type="text" value={first.who} maxlength="22" autocomplete="off" spellcheck="false" data-who-input aria-label="Whose day is it?" />
+        <Icon name="PenLine" size={18} />
+      </label>
+    </form>
+
+    <div class="tl">
+      <div class="track" aria-hidden="true"><span class="sun"></span></div>
+      {STORIES.map((s, i) => (
+        <ol class="mos" data-story={s.id} hidden={i !== 0}>
+          {s.mos.map(([t, svc, m, r]) => (
+            <li class:list={['mo', 'reveal', { close: !svc }]}>
+              <time class="splash-word">{t}</time>
+              <span class="dot" aria-hidden="true"></span>
+              <div class="mo-card">
+                {svc ? <img src={artSrc(serviceArt(svc))} alt="" width="96" height="96" loading="lazy" /> : <span class="moon" aria-hidden="true"></span>}
+                <div class="mo-t">
+                  <h3 set:html={fill(m, s.who)} />
+                  <p class="rel"><Icon name="Check" size={15} stroke={3} /><span>{r}</span></p>
+                  {svc && <span class="chip"><span set:html={SERVICE[svc].icon} />{SERVICE[svc].label}</span>}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      ))}
+    </div>
+
+    <div class="finale">
+      <img src={artSrc(`occ-${first.id}`)} alt="" width="220" height="220" loading="lazy" data-finale-art />
+      <div>
+        <p class="f-1">And in every photo from that day&nbsp;—</p>
+        <p class="f-2 splash-word">you.</p>
+        <p class="muted">That is the whole idea. The app does the asking, the comparing, the paying and the waiting. You get to be there.</p>
+        <div class="row"><BookNow who="customer" label="Book yours now" /></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The day passes as you scroll — morning lilac, noon white, an evening
+     amethyst — all light grounds of the splash purple, never orange. */
+  .story { position: relative; padding: 0 0 clamp(72px, 10vw, 136px); background: var(--am-50); }
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+    .story { animation: daylight linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    .sun { animation: sunpath linear both; animation-timeline: --day; }
+    .tl { view-timeline: --day block; }
+  } }
+  @keyframes daylight { 0% { background-color: #F6F0FF; } 30% { background-color: #FBF9FF; } 55% { background-color: #FFFFFF; } 80% { background-color: #F8F4FF; } 100% { background-color: #F0E8FF; } }
+  @keyframes sunpath { 0% { background-color: var(--ring); } 50% { background-color: var(--brand-2); } 100% { background-color: var(--splash); } }
+  .story .head { padding-top: clamp(40px, 5vw, 64px); }
+  .pick { display: grid; gap: 14px; justify-items: center; margin: 0 auto clamp(36px, 5vw, 56px); }
+  .occs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .oc { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1.5px var(--line-2), 0 10px 20px -16px rgba(43, 14, 102, .5); font-weight: 800; font-size: 15px; cursor: pointer; transition: box-shadow .2s, background .2s; }
+  .oc input { position: absolute; opacity: 0; pointer-events: none; }
+  .oc img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+  .oc:has(input:checked) { box-shadow: 0 0 0 2px var(--am), 0 12px 24px -14px rgba(91, 33, 168, .6); background: var(--am-50); color: var(--am-ink); }
+  .oc:has(input:focus-visible) { outline: 3px solid var(--brand-2); outline-offset: 3px; }
+  .who { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 18px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1.5px var(--line-2); color: var(--ink-3); }
+  .who:focus-within { box-shadow: 0 0 0 2px var(--am); }
+  .who > span { font-size: 14px; font-weight: 800; color: var(--ink-2); white-space: nowrap; }
+  .who input { width: 12ch; border: 0; outline: 0; background: transparent; font: inherit; font-weight: 800; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; color: var(--splash); }
+
+  .tl { position: relative; max-width: 900px; margin-inline: auto; }
+  .track { position: absolute; left: 142px; top: 0; bottom: 0; width: 4px; margin-left: -2px; border-radius: 4px; background: linear-gradient(180deg, var(--am-200), var(--am-100) 50%, var(--am-300)); }
+  /* The splash ring as a pulse travelling down the day with you. */
+  .sun { position: sticky; top: 50vh; display: block; width: 18px; height: 18px; margin-left: -7px; border-radius: 50%; background-color: var(--brand-2); box-shadow: 0 0 0 5px rgba(196, 167, 255, .45), 0 0 0 12px rgba(196, 167, 255, .18); }
+  .mos { display: grid; gap: clamp(18px, 3vw, 30px); }
+  .mo { display: grid; grid-template-columns: 120px 44px minmax(0, 1fr); align-items: center; }
+  .mo time { text-align: right; font-size: 15px; color: var(--splash); padding-right: 6px; }
+  .dot { justify-self: center; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--am-300); }
+  .mo-card { display: flex; align-items: center; gap: 18px; padding: 18px 22px 18px 18px; border-radius: var(--r-lg); background: rgba(255, 255, 255, .92); box-shadow: 0 0 0 1px rgba(238, 234, 245, .9), 0 20px 40px -32px rgba(43, 14, 102, .55); }
+  .mo-card img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 4px var(--am-50); }
+  .mo-t { display: grid; gap: 6px; min-width: 0; }
+  .mo-t h3 { font-size: clamp(19px, 2.1vw, 24px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+  .mo-t h3 :global([data-n]), .mo-t h3 :global([data-np]), .h2 :global([data-np]) { color: var(--splash); }
+  .rel { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; font-weight: 600; color: var(--ok-ink); }
+  .rel :global(svg) { flex: none; margin-top: 3px; }
+  .chip { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9px; background: var(--am-50); color: var(--am-ink); font-size: 12.5px; font-weight: 800; }
+  .chip span { display: grid; } .chip :global(svg) { width: 14px; height: 14px; }
+  .close .mo-card { background: linear-gradient(135deg, #F4EEFF, #fff); }
+  .moon { width: 84px; height: 84px; border-radius: 50%; flex: none; background: radial-gradient(circle at 62% 38%, #fff 0 34%, transparent 35%), radial-gradient(circle, #E9DDFB, #D2BDFF); }
+  .finale { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); align-items: center; max-width: 900px; margin: clamp(48px, 6vw, 80px) auto 0; padding: clamp(22px, 3.4vw, 40px); border-radius: var(--r-xl); background: #fff; box-shadow: 0 0 0 1px var(--line), 0 40px 70px -50px rgba(43, 14, 102, .6); }
+  .finale img { width: clamp(150px, 18vw, 220px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 8px var(--am-50); }
+  .f-1 { font-size: clamp(20px, 2.4vw, 28px); font-weight: 800; letter-spacing: -0.01em; }
+  .f-2 { font-size: clamp(56px, 8vw, 104px); color: var(--splash); margin: 4px 0 14px; }
+  .finale .row { margin-top: 20px; }
+  @media (max-width: 720px) {
+    .track { left: 14px; }
+    .mo { grid-template-columns: 28px minmax(0, 1fr); grid-template-areas: 'dot time' 'dot card'; row-gap: 6px; align-items: start; }
+    .mo time { grid-area: time; text-align: left; font-size: 14px; }
+    .dot { grid-area: dot; margin-top: 6px; }
+    .mo-card { grid-area: card; padding: 14px; gap: 12px; align-items: flex-start; }
+    .mo-card img, .moon { width: 56px; height: 56px; }
+    .occs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+    .oc { padding-right: 10px; font-size: 14px; }
+    .who { height: 54px; width: 100%; } .who input { font-size: 19px; width: 100%; min-width: 0; }
+    .finale { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } .finale .row { justify-content: center; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-story-root]')
+  if (root) {
+    const input = root.querySelector<HTMLInputElement>('[data-who-input]')!
+    const title = root.querySelector<HTMLElement>('[data-title]')!
+    const art = root.querySelector<HTMLImageElement>('[data-finale-art]')!
+    const poss = (n: string) => (/s$/i.test(n) ? `${n}’` : `${n}’s`)
+    const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
+    let typed = false
+    let current = root.querySelector<HTMLInputElement>('input[name=story]:checked')!
+    const paint = () => {
+      const who = esc(input.value.trim() || current.dataset.who!)
+      title.innerHTML = current.dataset.titleT!.replace('{np}', `<span data-np>${poss(who)}</span>`).replace('{n}', `<span data-n>${who}</span>`)
+      root.querySelectorAll<HTMLElement>('[data-n]').forEach(e => { e.innerHTML = who })
+      root.querySelectorAll<HTMLElement>('[data-np]').forEach(e => { e.innerHTML = poss(who) })
+    }
+    root.addEventListener('change', e => {
+      const t = e.target as HTMLInputElement
+      if (t.name !== 'story') return
+      current = t
+      root.querySelectorAll<HTMLElement>('[data-story]').forEach(ol => { ol.hidden = ol.dataset.story !== t.value })
+      if (!typed) input.value = t.dataset.who!
+      art.src = `/art/occ-${t.value}.webp`
+      paint()
+    })
+    input.addEventListener('input', () => { typed = input.value.trim().length > 0; paint() })
+  }
+</script>

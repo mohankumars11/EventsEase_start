@@ -1,0 +1,15 @@
+---
+/**
+ * A paragraph of policy text, exactly as the app has it. Any [bracketed]
+ * placeholder the app still carries (the Grievance Officer's name, a phone
+ * number) is shown as a marked gap rather than silently published as if it
+ * were a fact — scripts/check-site.mjs lists every one on each build.
+ */
+interface Props { text: string }
+const { text } = Astro.props
+const parts = text.split(/(\[[^\]]+\])/g)
+---
+<p>{parts.map(p => (/^\[[^\]]+\]$/.test(p) ? <mark class="gap" title="Not yet published">{p}</mark> : p))}</p>
+<style>
+  .gap { background: var(--am-50); color: var(--am-ink); padding: 0 .3em; border-radius: .3em; box-shadow: inset 0 0 0 1.5px var(--am-300); font-weight: 700; }
+</style>

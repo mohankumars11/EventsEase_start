@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro'
+import PageHero from '../components/PageHero.astro'
+import DownloadBand from '../components/DownloadBand.astro'
+import Icon from '../components/Icon.astro'
+import { STORE } from '../data/site'
+---
+<Base title="Download the apps" description="Get SAMBRAMO to plan, book and pay for celebrations in Bengaluru — or SAMBRAMO Partner to get requests for your event business. On Google Play; the iPhone apps are coming soon.">
+  <PageHero eyebrow="Download" title="Two apps." mark="One for each side." art="occ-first-birthday"
+    lede="SAMBRAMO is for hosts — requests, offers, chat, payment, the event-day map and your bookings. SAMBRAMO Partner is for masters and vendors — requests, jobs, the event-day trip and earnings." />
+  <DownloadBand title="Pick your app." />
+  <section class="section-tight" id="ios" aria-labelledby="ios-title">
+    <div class="wrap-narrow ios card">
+      <span class="disc"><Icon name="Smartphone" /></span>
+      <div>
+        <h2 id="ios-title" class="h3">On an iPhone?</h2>
+        <p class="muted">{STORE.customer.ios ? 'Both apps are on the App Store — tap the App Store badge above.' : 'The iPhone apps are coming soon to the App Store. Today, SAMBRAMO and SAMBRAMO Partner are on Google Play for Android phones.'}</p>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .ios { display: flex; gap: 18px; align-items: flex-start; padding: 24px; scroll-margin-top: 90px; }
+  .ios .disc { background: var(--am-50); color: var(--am); }
+  .ios .muted { margin-top: 6px; }
+</style>

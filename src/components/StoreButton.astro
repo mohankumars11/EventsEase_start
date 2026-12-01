@@ -1,0 +1,24 @@
+---
+/**
+ * "Get the app", done properly: both official store badges for the right
+ * app — SAMBRAMO for hosts (`who="customer"`), SAMBRAMO Partner for
+ * masters (`who="partner"`). `label`, when given, sits above the badges as
+ * a small line saying which app these are for.
+ */
+import StoreBadge from './StoreBadge.astro'
+interface Props { who?: 'customer' | 'partner'; label?: string; tone?: string; size?: string; class?: string; center?: boolean }
+const { who = 'customer', label, class: cls = '', center = false } = Astro.props
+---
+<div class:list={['store-pair', cls, { center }]} data-store-pair={who}>
+  {label && <p class="sp-label">{label}</p>}
+  <div class="badges">
+    <StoreBadge os="ios" who={who} />
+    <StoreBadge os="android" who={who} />
+  </div>
+</div>
+<style>
+  .store-pair { display: grid; gap: 8px; justify-items: start; }
+  .store-pair.center { justify-items: center; }
+  .store-pair.center .badges { justify-content: center; }
+  .sp-label { font-size: 13px; font-weight: 800; letter-spacing: .02em; opacity: .85; }
+</style>

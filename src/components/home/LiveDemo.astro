@@ -1,0 +1,306 @@
+---
+/**
+ * "Not a directory": a working preview of the app's request.
+ *
+ * Pick an occasion and the services the app plans for it are ticked —
+ * the real `must` list from the app's catalogue, with its `often` list
+ * offered beside it. Pick a date and the reply-by time follows the app's
+ * own rule (migration 197: within 2 days → 30 min, within 7 → 2 h, else
+ * 6 h). Ask, and anonymous masters answer with the app's own levels
+ * (Essential / Signature / VIP lines from prefSpecs).
+ *
+ * Nothing leaves this page. No master here is real, so none has a name or
+ * a price — the panel says so, and the app is where the real thing runs.
+ */
+import Icon from '../Icon.astro'
+import StoreButton from '../StoreButton.astro'
+import BookNow from '../BookNow.astro'
+import { OCCASIONS, SERVICE, artSrc, occasionArt } from '../../lib/data'
+const PICK = ['housewarming-ceremony', 'birthday-party', 'naming-ceremony', 'engagement-ceremony', 'ganesh-chaturthi', 'corporate-annual-day']
+const occ = PICK.map(id => OCCASIONS.find(o => o.id === id)!).filter(Boolean)
+const ids = [...new Set(occ.flatMap(o => [...o.must, ...o.often]))].filter(id => SERVICE[id])
+const data = {
+  occ: occ.map(o => ({ id: o.id, name: o.name, must: o.must.filter(id => SERVICE[id]), often: o.often.filter(id => SERVICE[id]).slice(0, 5) })),
+  svc: Object.fromEntries(ids.map(id => [id, { label: SERVICE[id].label, icon: SERVICE[id].icon, why: SERVICE[id].why, tiers: SERVICE[id].tiers && Object.keys(SERVICE[id].tiers).length === 3 ? SERVICE[id].tiers : null }])),
+}
+const first = occ[0]
+const WHEN = [['2', 'In 2 days', '30 min'], ['6', 'Next week', '2 h'], ['30', 'In a month', '6 h']]
+---
+<section class="section demo" id="try" aria-labelledby="demo-title">
+  <div class="wrap">
+    <div class="head center">
+      <p class="eyebrow">Not a directory</p>
+      <h2 id="demo-title" class="h2">Don’t scroll through vendors.<br /><span class="hl">Let the right ones come to you.</span></h2>
+      <p class="lede">Try the request the app sends. Choose an occasion and watch what Sambramo already knows it needs — then see how masters near you answer.</p>
+    </div>
+
+    <div class="demo-box" data-demo>
+      <script type="application/json" data-demo-json set:html={JSON.stringify(data)} />
+
+      <form class="ask" data-ask onsubmit="return false">
+        <fieldset>
+          <legend><span class="n">1</span>What are you celebrating?</legend>
+          <div class="occ">
+            {occ.map((o, i) => {
+              const a = occasionArt(o.id)
+              return (
+                <label class="occ-t">
+                  <input type="radio" name="occ" value={o.id} checked={i === 0} />
+                  {a ? <img src={artSrc(a)} alt="" width="64" height="64" loading="lazy" /> : <span class="occ-ph" />}
+                  <span>{o.name}</span>
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><span class="n">2</span>When is it?</legend>
+          <div class="when">
+            {WHEN.map(([d, l, r], i) => (
+              <label class="tile when-t"><input type="radio" name="when" value={d} data-reply={r} checked={i === 1} /><span class="tick"><Icon name="Check" size={13} /></span><span><b>{l}</b><small>Reply-by {r}</small></span></label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><span class="n">3</span>How many guests? <output class="num" data-guests-out>120</output></legend>
+          <input class="range" type="range" name="guests" min="10" max="500" step="10" value="120" data-guests aria-label="Guests" />
+        </fieldset>
+        <fieldset>
+          <legend><span class="n">4</span>What will it need? <small>Planned for you — change anything</small></legend>
+          <div class="svcs" data-svcs>
+            {[...first.must, ...first.often.slice(0, 5)].filter(id => SERVICE[id]).map(id => (
+              <label class="tile svc-t">
+                <input type="checkbox" name="svc" value={id} checked={first.must.includes(id)} />
+                <span class="tick"><Icon name="Check" size={13} /></span>
+                <span class="svc-ic" set:html={SERVICE[id].icon} />{SERVICE[id].label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <button type="button" class="btn btn-primary btn-lg go" data-go><Icon name="Radar" />Ask masters live</button>
+        <p class="fine"><Icon name="Info" size={14} />A preview — nothing is sent from this website.</p>
+      </form>
+
+      <div class="live" data-live aria-live="polite">
+        <div class="live-map" aria-hidden="true">
+          <div class="streets"></div>
+          <div class="radar"><i></i><i></i><i></i><span class="me"><Icon name="Home" size={16} /></span></div>
+          <div class="figs" data-figs></div>
+        </div>
+        <div class="live-sheet">
+          <div class="live-top">
+            <p class="state" data-state><span class="dot"></span><span data-state-t>Ready when you are</span></p>
+            <span class="pill reply" data-reply-pill><Icon name="Timer" size={14} />Reply-by <b data-reply-t>2 h</b></span>
+          </div>
+          <div class="results" data-results>
+            <div class="idle">
+              <img src={artSrc('sambu')} alt="" width="90" height="120" loading="lazy" />
+              <p><b>Masters near you are waiting.</b> Press <em>Ask masters live</em> to see how a request is answered — each master replies before their reply-by time, or the request moves on.</p>
+            </div>
+          </div>
+          <div class="end" data-end hidden>
+            <p><Icon name="ShieldCheck" size={18} /><span>In the app this is a real request to real, ID-verified masters. <b>Sending it is free</b> — you pay only after one accepts.</span></p>
+            <BookNow who="customer" label="Book now — send yours live" note={false} />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .demo-box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border-radius: var(--r-xl); background: #fff; box-shadow: var(--lift-2); overflow: hidden; }
+  .ask { padding: clamp(20px, 3vw, 36px); display: grid; gap: 22px; align-content: start; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; padding: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  legend small { font-size: 12.5px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; }
+  legend output { margin-left: auto; padding: 3px 12px; border-radius: 99px; background: var(--am-50); color: var(--am-ink); font-size: 15px; }
+  .n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: var(--am); color: #fff; font-size: 13px; }
+  /* :global — the service tiles are re-drawn by the script, and elements a
+     script creates carry no Astro scope attribute. */
+  .ask :global(input[type='radio']), .ask :global(input[type='checkbox']) { position: absolute; opacity: 0; pointer-events: none; }
+  .occ { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .occ-t { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px 6px 10px; border-radius: 16px; cursor: pointer; text-align: center; font-size: 13px; font-weight: 800; line-height: 1.2; box-shadow: inset 0 0 0 1.5px var(--line-2); transition: box-shadow .2s, background-color .2s; }
+  .occ-t img { width: 64px; height: 64px; object-fit: contain; mix-blend-mode: multiply; }
+  .occ-ph { width: 64px; height: 64px; border-radius: 50%; background: var(--am-50); }
+  .occ-t:has(input:checked) { box-shadow: inset 0 0 0 2px var(--am); background: var(--am-50); }
+  .occ-t:has(input:focus-visible), .tile:has(input:focus-visible) { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+  .when { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .when-t, .svc-t { cursor: pointer; position: relative; }
+  .when-t b { display: block; font-size: 14px; } .when-t small { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-3); }
+  .ask :global(.tile:has(input:checked)) { box-shadow: inset 0 0 0 2px var(--am); background: var(--am-50); }
+  .ask :global(.tile:has(input:checked) .tick) { background: var(--am); box-shadow: none; }
+  .ask :global(.tile .tick svg) { opacity: 0; } .ask :global(.tile:has(input:checked) .tick svg) { opacity: 1; }
+  .ask :global(.tile:has(input:focus-visible)) { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+  .svcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .svcs :global(.svc-t) { font-size: 14px; cursor: pointer; position: relative; }
+  .svcs :global(.svc-ic) { display: grid; place-items: center; width: 22px; height: 22px; color: var(--am); flex: none; }
+  .svcs :global(.svc-ic svg) { width: 18px; height: 18px; }
+  .range { width: 100%; accent-color: var(--am); height: 28px; }
+  .go { width: 100%; }
+  .go[disabled] { opacity: .7; cursor: progress; }
+  .fine { display: flex; align-items: center; gap: 6px; justify-content: center; margin-top: -8px; font-size: 13px; font-weight: 700; color: var(--ink-3); }
+
+  .live { position: relative; display: flex; flex-direction: column; background: #F5F3F8; min-height: 640px; }
+  .live-map { position: relative; height: 270px; overflow: hidden; flex: none; }
+  .streets { position: absolute; inset: -20%; rotate: -10deg; background:
+      linear-gradient(90deg, transparent 47%, #fff 47%, #fff 53%, transparent 53%) 0 0 / 96px 96px,
+      linear-gradient(0deg, transparent 47%, #fff 47%, #fff 53%, transparent 53%) 0 0 / 96px 96px,
+      linear-gradient(32deg, transparent 49%, #E6E1EC 49%, #E6E1EC 51%, transparent 51%) 0 0 / 210px 210px; }
+  .radar { position: absolute; left: 50%; top: 52%; }
+  .radar i { position: absolute; left: -150px; top: -150px; width: 300px; height: 300px; border-radius: 50%; border: 2px solid rgba(106, 43, 217, .45); background: radial-gradient(circle, rgba(139, 92, 246, .16), rgba(139, 92, 246, 0) 70%); opacity: 0; }
+  .running .radar i { animation: pulse-ring 2.4s infinite cubic-bezier(.2, .7, .3, 1); }
+  .running .radar i:nth-child(2) { animation-delay: .8s; } .running .radar i:nth-child(3) { animation-delay: 1.6s; }
+  .radar .me { position: absolute; left: -21px; top: -21px; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--splash); color: #fff; box-shadow: 0 0 0 5px #fff, 0 12px 22px -8px rgba(91, 33, 168, .7); }
+  .figs { position: absolute; inset: 0; }
+  .figs :global(.fig) { position: absolute; left: 50%; top: 52%; width: 36px; height: 36px; margin: -18px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--am); box-shadow: 0 0 0 1.5px var(--am-200), 0 10px 16px -10px rgba(43, 14, 102, .7);
+    transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))); animation: fig-pop .5s var(--spring) both, drift 6s ease-in-out infinite; animation-delay: var(--d), calc(var(--d) + .5s); }
+  .figs :global(.fig svg) { width: 18px; height: 18px; }
+  @keyframes fig-pop { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
+  @keyframes drift { 0%, 100% { translate: 0 0; } 50% { translate: 4px -5px; } }
+  .live-sheet { position: relative; flex: 1; margin-top: -22px; padding: 22px clamp(16px, 2.4vw, 26px) 24px; border-radius: 26px 26px 0 0; background: #fff; box-shadow: 0 -14px 30px -24px rgba(43, 14, 102, .55); display: flex; flex-direction: column; }
+  .live-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .state { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  .state .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-3); }
+  .running .state .dot, .done .state .dot { background: #16A34A; animation: live 1.6s infinite; }
+  .reply { background: var(--am-50); color: var(--brand); box-shadow: none; }
+  .results { margin-top: 14px; display: grid; gap: 12px; align-content: start; flex: 1; }
+  .idle { display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: 18px; background: var(--am-50); }
+  .idle img { width: 72px; height: auto; mix-blend-mode: multiply; flex: none; }
+  .idle p { font-size: 14.5px; color: var(--ink-2); } .idle b { color: var(--ink); } .idle em { font-style: normal; font-weight: 800; color: var(--am); }
+  .results :global(.grp) { border-radius: 18px; box-shadow: 0 0 0 1px var(--line); padding: 12px; animation: fig-pop .4s var(--ease) both; }
+  .results :global(.grp-h) { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 14.5px; }
+  .results :global(.grp-h .ic) { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--am-50); color: var(--am); }
+  .results :global(.grp-h .ic svg) { width: 17px; height: 17px; }
+  .results :global(.grp-h .cnt) { margin-left: auto; font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--ok-tint); color: var(--ok-ink); }
+  .results :global(.grp-h .cnt.wait) { background: var(--am-50); color: var(--brand); }
+  .results :global(.offs) { display: grid; gap: 6px; margin-top: 10px; }
+  .results :global(.off) { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; padding: 9px 11px; border-radius: 13px; background: #FBFAFD; box-shadow: inset 0 0 0 1px var(--line); animation: off-in .45s var(--ease) both; }
+  @keyframes off-in { from { opacity: 0; translate: 18px 0; } to { opacity: 1; translate: 0 0; } }
+  .results :global(.off .t) { padding: 3px 8px; border-radius: 7px; background: var(--am-100); color: var(--am-ink); font-size: 11.5px; font-weight: 800; }
+  .results :global(.off .w) { font-size: 13px; font-weight: 700; color: var(--ink-2); min-width: 0; }
+  .results :global(.off .w b) { color: var(--ink); font-weight: 800; }
+  .results :global(.off .p) { font-size: 11.5px; font-weight: 800; color: var(--ok-ink); white-space: nowrap; }
+  .results :global(.off .v) { grid-column: 2 / -1; font-size: 11.5px; font-weight: 700; color: var(--ok-ink); display: flex; align-items: center; gap: 4px; }
+  .live :global(.burst) { position: absolute; left: 50%; top: 40%; width: 11px; height: 16px; border-radius: 60% 60% 60% 60% / 80% 80% 40% 40%; background: var(--c); box-shadow: 0 0 0 1px rgba(91, 33, 168, .15); pointer-events: none; z-index: 5; animation: burst 1.7s cubic-bezier(.2, .7, .3, 1) forwards; }
+  @keyframes burst { 0% { translate: 0 0; rotate: 0deg; opacity: 1; scale: .4; } 35% { opacity: 1; scale: 1; } 100% { translate: var(--x) calc(var(--y) + 260px); rotate: var(--r); opacity: 0; } }
+  .end { margin-top: 16px; display: grid; gap: 14px; padding: 16px; border-radius: 18px; background: var(--ok-tint); }
+  .end p { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; color: var(--ok-ink); font-weight: 600; }
+  .end p :global(svg) { flex: none; margin-top: 2px; }
+  .end :global(.btn) { width: 100%; }
+  @media (max-width: 920px) { .demo-box { grid-template-columns: minmax(0, 1fr); } .live { min-height: 0; } .live-map { height: 220px; } }
+  @media (max-width: 480px) { .occ { grid-template-columns: repeat(2, minmax(0, 1fr)); } .when { grid-template-columns: minmax(0, 1fr); } .svcs { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+  type Svc = { label: string; icon: string; why: string; tiers: Record<string, string[]> | null }
+  type Occ = { id: string; name: string; must: string[]; often: string[] }
+  const box = document.querySelector<HTMLElement>('[data-demo]')
+  if (box) {
+    const D = JSON.parse(box.querySelector('[data-demo-json]')!.textContent!) as { occ: Occ[]; svc: Record<string, Svc> }
+    const $ = <T extends Element>(s: string) => box.querySelector<T>(s)!
+    const form = $<HTMLFormElement>('[data-ask]')
+    const svcs = $<HTMLElement>('[data-svcs]')
+    const live = $<HTMLElement>('[data-live]')
+    const results = $<HTMLElement>('[data-results]')
+    const figs = $<HTMLElement>('[data-figs]')
+    const stateT = $<HTMLElement>('[data-state-t]')
+    const end = $<HTMLElement>('[data-end]')
+    const go = $<HTMLButtonElement>('[data-go]')
+    const guests = $<HTMLInputElement>('[data-guests]')
+    const guestsOut = $<HTMLOutputElement>('[data-guests-out]')
+    const replyT = $<HTMLElement>('[data-reply-t]')
+    const idle = results.innerHTML
+    const check = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+    const badge = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>'
+    let timers: number[] = []
+    const clear = () => { timers.forEach(clearTimeout); timers = []; live.classList.remove('running', 'done'); figs.innerHTML = ''; end.hidden = true; go.disabled = false }
+    const reset = () => { clear(); results.innerHTML = idle; stateT.textContent = 'Ready when you are' }
+    /* A stable little number from a string, so the same request always reads the same. */
+    const seed = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
+
+    const paintServices = (o: Occ) => {
+      const list = [...o.must, ...o.often.filter(id => !o.must.includes(id))].slice(0, 8)
+      svcs.innerHTML = list.map(id => {
+        const s = D.svc[id]; const on = o.must.includes(id)
+        return `<label class="tile svc-t"><input type="checkbox" name="svc" value="${id}"${on ? ' checked' : ''} /><span class="tick">${check}</span><span class="svc-ic">${s.icon}</span>${s.label}</label>`
+      }).join('')
+    }
+    form.addEventListener('change', e => {
+      const t = e.target as HTMLInputElement
+      if (t.name === 'occ') { const o = D.occ.find(x => x.id === t.value); if (o) paintServices(o) }
+      if (t.name === 'when') replyT.textContent = t.dataset.reply ?? ''
+      reset()
+    })
+    guests.addEventListener('input', () => { guestsOut.textContent = guests.value })
+
+    go.addEventListener('click', () => {
+      clear()
+      const fd = new FormData(form)
+      const occ = D.occ.find(o => o.id === fd.get('occ'))!
+      const picked = fd.getAll('svc').map(String).filter(id => D.svc[id])
+      const reply = form.querySelector<HTMLInputElement>('input[name=when]:checked')?.dataset.reply ?? '2 h'
+      if (!picked.length) { results.innerHTML = '<div class="idle"><p><b>Tick at least one service</b> — the app asks only the masters who do it.</p></div>'; return }
+      go.disabled = true
+      live.classList.add('running')
+      stateT.textContent = `Asking masters near you for your ${occ.name.toLowerCase()}`
+      results.innerHTML = ''
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+      const T = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, reduce ? 0 : ms))
+      /* The figures on the map are decorative, like the app's: placed around
+         you, never where a master really is. */
+      picked.forEach((id, i) => {
+        for (let k = 0; k < 2; k++) {
+          const f = document.createElement('span')
+          f.className = 'fig'
+          f.style.setProperty('--a', `${(seed(id + k) % 360)}deg`)
+          f.style.setProperty('--r', `${70 + (seed(id + 'r' + k) % 70)}px`)
+          f.style.setProperty('--d', `${(i * 2 + k) * 0.18}s`)
+          f.innerHTML = D.svc[id].icon
+          figs.appendChild(f)
+        }
+      })
+      const LEVELS = ['ESSENTIAL', 'SIGNATURE', 'VIP']
+      const NAME: Record<string, string> = { ESSENTIAL: 'Essential', SIGNATURE: 'Signature', VIP: 'VIP' }
+      picked.forEach((id, i) => {
+        const s = D.svc[id]
+        const n = 2 + (seed(occ.id + id) % 3)
+        const grp = document.createElement('div')
+        grp.className = 'grp'
+        grp.innerHTML = `<p class="grp-h"><span class="ic">${s.icon}</span>${s.label}<span class="cnt wait">Asking…</span></p><div class="offs"></div>`
+        T(() => results.appendChild(grp), 500 + i * 260)
+        for (let k = 0; k < Math.min(n, 2); k++) {
+          T(() => {
+            /* Levels only where the app has them; a priest or a valet is
+               simply "fits your answers", in the service's own words. */
+            const lv = s.tiers ? LEVELS[(seed(id + k) + k) % 3] : ''
+            const line = s.tiers ? (s.tiers[lv][1] ?? s.tiers[lv][0]) : s.why
+            const km = (1.4 + (seed(id + 'km' + k) % 84) / 10).toFixed(1)
+            const o = document.createElement('div')
+            o.className = 'off'
+            o.innerHTML = `<span class="t">${lv ? NAME[lv] : 'Fits your answers'}</span><span class="w"><b>${line}</b></span><span class="p">exact price</span><span class="v">${badge}ID-verified · ${km} km away</span>`
+            grp.querySelector('.offs')!.appendChild(o)
+            const c = grp.querySelector('.cnt')!
+            c.classList.remove('wait'); c.textContent = `${k + 1} of ${n} replied`
+          }, 1400 + i * 420 + k * 700)
+        }
+      })
+      T(() => {
+        live.classList.remove('running'); live.classList.add('done')
+        stateT.textContent = `Masters replied — before their ${reply} reply-by`
+        end.hidden = false; go.disabled = false
+        /* A handful of petals, in the splash's colours, for the moment it works. */
+        if (!reduce) for (let k = 0; k < 18; k++) {
+          const p = document.createElement('span')
+          p.className = 'burst'
+          p.style.setProperty('--x', `${(Math.random() * 2 - 1) * 220}px`)
+          p.style.setProperty('--y', `${-80 - Math.random() * 200}px`)
+          p.style.setProperty('--r', `${Math.random() * 720 - 360}deg`)
+          p.style.setProperty('--c', ['#C4A7FF', '#F9A8D4', '#FDE68A', '#8B5CF6', '#FFFFFF'][k % 5])
+          live.appendChild(p)
+          window.setTimeout(() => p.remove(), 1800)
+        }
+      }, 1600 + picked.length * 420 + 1300)
+    })
+  }
+</script>

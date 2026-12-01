@@ -1,0 +1,240 @@
+---
+/**
+ * The app's Home, live, inside a phone — the one a visitor can use.
+ *
+ * Everything the app shows stays INSIDE the phone (Mohan, 1 Dec: "display
+ * a phone … show the actual app; do not spread it across the website"):
+ * the coral sunrise head (AppHead), the pinned block with the two doors,
+ * search and the icon row of 3D marks, the live card, the cards in a
+ * two-row slider (two at a time, as he asked), the spotlight, the tab bar.
+ *
+ * Drawn at the app's 390 px and scaled to the phone, so every size is the
+ * app's. The screen scrolls like the app; the pinned block sticks under the
+ * status bar. A door switches the grid, a mark filters it (Home.jsx pick),
+ * the cards swipe or drag. Cards open their page on this site; Book now
+ * opens the app download.
+ */
+import Icon from '../Icon.astro'
+import AppHead from './AppHead.astro'
+import AppCard from './AppCard.astro'
+import Spotlight from './Spotlight.astro'
+import { CATEGORIES, GROUPS, GLYPH, HOME, chipOf, categoryCardArt, occasionCardArt, serviceCardArt, type Category } from '../../lib/data'
+import { COUNTS } from '../../data/site'
+interface Props { id?: string }
+const { id = 'live-phone' } = Astro.props
+const PER = 8
+const firstOf = (c: Category) => [...c.occasions].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, PER)
+const groupIds = GROUPS.map(g => g.id).join(' ')
+const TABS: [string, string, boolean][] = [['House', 'Home', true], ['CalendarDays', 'My Bookings', false], ['', '', false], ['LayoutGrid', 'Services', false], ['UserRound', 'Account', false]]
+---
+<div class="lp" id={id} data-live-phone data-ap-live>
+  <div class="lp-device">
+    <div class="lp-bezel">
+      <div class="lp-status" aria-hidden="true"><span>9:41</span><span class="lp-notch"></span><span class="lp-sig"><i></i><i></i><i></i><b></b></span></div>
+      <div class="lp-screen">
+        <div class="app-ui app-home live" data-live data-door="occ">
+          <span class="lv-strip" aria-hidden="true"></span>
+          <div class="lv-scroll" data-scroll>
+            <AppHead />
+
+            <!-- Pinned: the doors, search and the icon row -->
+            <div class="sun-pin lv-pin isolate pb-1.5 shadow-[0_10px_24px_-20px_rgba(90,8,24,.35)]" data-pin>
+              <span class="sun-rays-pin pointer-events-none absolute inset-0 -z-10 overflow-hidden"></span>
+              <div class="relative mx-3 grid h-[37px] grid-cols-2 rounded-[13px] bg-white/[.08] p-[2px] shadow-[0_0_0_1px_rgba(255,255,255,.5)]" role="tablist" aria-label="Two ways to book">
+                <span class="lv-pill absolute bottom-[2px] left-[2px] top-[2px] w-[calc(50%-2px)] rounded-[11px] bg-white shadow-[0_4px_12px_-8px_rgba(0,0,0,.5)]"></span>
+                <button type="button" role="tab" aria-selected="true" class="lv-door relative z-10 rounded-[11px] text-[14px] font-extrabold tracking-[-0.02em]" data-door-btn="occ">Celebrations</button>
+                <button type="button" role="tab" aria-selected="false" class="lv-door relative z-10 rounded-[11px] text-[14px] font-extrabold tracking-[-0.02em]" data-door-btn="svc">Book a Service</button>
+              </div>
+              <div class="mx-3 mt-2">
+                <a href="/celebrations" class="flex h-[40px] items-center gap-2.5 rounded-[13px] bg-white pl-3 pr-1 shadow-[0_6px_16px_-12px_rgba(0,0,0,.45)]">
+                  <Icon name="Search" size={17} stroke={2.4} class="shrink-0 text-[#1C1033]" />
+                  <span class="min-w-0 flex-1 truncate text-[13.5px] font-medium text-[#6B6880]">Search <b class="font-extrabold text-[#7C3AED]">“Housewarming”</b></span>
+                  <span class="h-5 w-px shrink-0 bg-[#E7E2EE]"></span>
+                  <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#1C1033]"><Icon name="Mic" size={17} /></span>
+                </a>
+              </div>
+              {[['occ', CATEGORIES.map(c => ({ id: c.id, label: chipOf(c), mark: c.id }))], ['svc', GROUPS.map(g => ({ id: g.id, label: g.chip, mark: `svc:${g.id}` }))]].map(([door, chips]) => (
+                <div class="lv-chips flex gap-0.5 overflow-x-auto px-2 pt-2" data-chips={door as string} hidden={door !== 'occ'}>
+                  <button type="button" class="lv-chip flex min-w-[68px] shrink-0 flex-col items-center px-1" data-chip="all" aria-pressed="true">
+                    <span class="relative grid h-12 w-12 place-items-center rounded-full bg-white/[.14] shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.35)]"><Icon name="LayoutGrid" size={23} stroke={2.2} class="fill-white text-white" /></span>
+                    <span class="mt-1 whitespace-nowrap text-center text-[11.5px] leading-tight tracking-[-0.01em] text-white">All</span>
+                    <span class="lv-ul mt-1 h-[3px] w-7 rounded-full"></span>
+                  </button>
+                  {(chips as { id: string; label: string; mark: string }[]).map(c => (
+                    <button type="button" class="lv-chip flex min-w-[68px] shrink-0 flex-col items-center px-1" data-chip={c.id} aria-pressed="false">
+                      <span class="relative grid h-12 w-12 place-items-center rounded-full bg-white/[.16]"><span class="glyph" set:html={GLYPH[c.mark]} /></span>
+                      <span class="mt-1 whitespace-nowrap text-center text-[11.5px] leading-tight tracking-[-0.01em] text-white">{c.label}</span>
+                      <span class="lv-ul mt-1 h-[3px] w-7 rounded-full"></span>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            <!-- The live card -->
+            <span class="mx-3 mt-3 flex items-center gap-2.5 rounded-[16px] bg-white px-2.5 py-2.5 shadow-[0_0_0_1px_#EEE8F8,0_10px_24px_-18px_rgba(28,16,51,.45)]">
+              <span class="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-[#F1EAFF] text-[#6D28D9]"><Icon name="ShieldCheck" size={21} stroke={2.2} /></span>
+              <span class="min-w-0 flex-1">
+                <span class="flex items-center gap-1.5">
+                  <span class="min-w-0 flex-1 truncate text-[13.5px] font-black leading-tight tracking-[-0.03em] text-[#1C1033]">Celebrations, booked live</span>
+                  <span class="flex shrink-0 items-center gap-1 rounded-full bg-[#E6F7EC] px-2 py-[2px] text-[10.5px] font-black tracking-[0.04em] text-[#1B7F4A]"><span class="relative grid h-1.5 w-1.5 place-items-center"><span class="absolute h-1.5 w-1.5 animate-ping rounded-full bg-[#22C55E]"></span><span class="h-1.5 w-1.5 rounded-full bg-[#22C55E]"></span></span>LIVE</span>
+                </span>
+                <span class="mt-0.5 block truncate text-[12px] font-semibold text-[#6B6880]">₹0 to request · Pay only after accept</span>
+              </span>
+            </span>
+
+            <!-- The grid, as a two-row slider -->
+            <section class="pt-4" data-deck>
+              <div class="flex items-end justify-between gap-3 px-4 pb-3">
+                <div class="min-w-0">
+                  <p class="text-[20px] font-black leading-tight tracking-[-0.035em] text-[#1C1033]"><span data-for="occ">Book a Celebration</span><span data-for="svc" hidden>Popular Services Near You</span></p>
+                  <p class="mt-0.5 text-[12px] font-semibold text-[#8C86A0]"><span data-for="occ">Pick the moment — we line up every master</span><span data-for="svc" hidden>Verified masters · instant booking</span></p>
+                </div>
+                <a href="/celebrations" data-for="occ" class="flex shrink-0 items-center gap-0.5 rounded-full bg-white px-3 py-2 text-[12.5px] font-extrabold text-[#6A2BD9] shadow-[0_0_0_1px_#E9DDFB]">View all<Icon name="ChevronRight" size={15} /></a>
+                <a href="/services" data-for="svc" hidden class="flex shrink-0 items-center gap-0.5 rounded-full bg-white px-3 py-2 text-[12.5px] font-extrabold text-[#6A2BD9] shadow-[0_0_0_1px_#E9DDFB]">View all<Icon name="ChevronRight" size={15} /></a>
+              </div>
+
+              <div class="lv-track" data-track="occ">
+                {CATEGORIES.map((c, i) => (
+                  <div class="lv-cell" data-in="all"><AppCard href={`/celebrations/${c.id}`} art={categoryCardArt(c)} tone={c.tone} title={c.short} action="EXPLORE" foot={`${c.occasions.length} occasions ›`} live={c.occasions.slice(0, 10).map(o => o.name)} delay={(i % 6) * 380} attrs={{ 'data-category': c.id }} /></div>
+                ))}
+                <div class="lv-cell end" data-in="all"><a href="/celebrations" class="lv-all"><Icon name="LayoutGrid" size={22} /><b>All {COUNTS.occasions} occasions</b><span>Explore every category</span></a></div>
+                {CATEGORIES.map(c => (
+                  <>
+                    {firstOf(c).map((o, k) => (
+                      <div class="lv-cell" data-in={c.id} hidden><AppCard href={`/celebrations/${c.id}#${o.id}`} art={occasionCardArt(o)} tone={o.tone} title={o.name} live={HOME.hooks} delay={(k % 6) * 420} attrs={{ 'data-occasion': o.id }} /></div>
+                    ))}
+                    <div class="lv-cell end" data-in={c.id} hidden><a href={`/celebrations/${c.id}`} class="lv-all"><span class="lv-mark" set:html={GLYPH[c.id]} /><b>View all {c.occasions.length}</b><span>{c.short}</span></a></div>
+                  </>
+                ))}
+              </div>
+              <div class="lv-track" data-track="svc" hidden>
+                {GROUPS.flatMap(g => g.services.map(s => ({ s, g }))).map(({ s, g }) => (
+                  <div class="lv-cell" data-in={`all ${g.id}`}><AppCard href={`/services/${s.slug}`} art={serviceCardArt(s.id)} tone={s.tone} title={s.label} line={s.why} foot="Book a master ›" attrs={{ 'data-trade': s.id }} /></div>
+                ))}
+                <div class="lv-cell end" data-in={`all ${groupIds}`}><a href="/services" class="lv-all"><Icon name="LayoutGrid" size={22} /><b>All {COUNTS.services} services</b><span>Each one bookable on its own</span></a></div>
+              </div>
+              <div class="lv-bar" aria-hidden="true"><i data-thumb></i></div>
+            </section>
+
+            <Spotlight />
+            <div class="h-[92px]"></div>
+          </div>
+
+          <!-- The tab bar -->
+          <span class="absolute inset-x-0 bottom-0 z-30 grid grid-cols-5 items-center border-0 border-t border-solid border-[#EEEAF4] bg-white px-1 pb-[22px] pt-1.5" aria-hidden="true">
+            {TABS.map(([ic, label, on]) => ic ? (
+              <span class="relative flex flex-col items-center gap-0.5">
+                <span class:list={['grid h-7 w-12 place-items-center', on ? 'text-[#5B21B6]' : 'text-[#6B6880]']}><Icon name={ic} size={23} stroke={on ? 2.4 : 1.9} class={on ? 'fill-current' : ''} /></span>
+                <span class:list={['whitespace-nowrap text-[11px] font-extrabold tracking-[-0.01em]', on ? 'text-[#5B21B6]' : 'text-[#6B6880]']}>{label}</span>
+                <span class:list={['mt-0.5 h-[3px] w-7 rounded-full', on ? 'bg-[#5B21B6]' : 'bg-transparent']}></span>
+              </span>
+            ) : (
+              <span class="relative flex justify-center"><span class="grid h-[52px] w-[52px] place-items-center rounded-full bg-[#5B16D6] text-white shadow-[0_8px_18px_-8px_rgba(91,22,214,.8)]"><Icon name="ScanSearch" size={25} stroke={2.2} /></span></span>
+            ))}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* ── The phone (the same frame as components/AppPhone) ── */
+  .lp { --pw: 300px; display: grid; justify-items: center; }
+  .lp-device { position: relative; width: var(--pw); aspect-ratio: 300 / 620; user-select: none; }
+  .lp-bezel { position: absolute; inset: 0; border-radius: 46px; background: #fff; padding: 10px; box-shadow: 0 0 0 1.5px #E2DAF0, 0 0 0 7px #fff, 0 0 0 8.5px #E9E2F5, 0 50px 80px -40px rgba(10, 2, 30, .6), 0 20px 40px -30px rgba(10, 2, 30, .45); }
+  .lp-status { position: absolute; top: 18px; left: 34px; right: 30px; z-index: 40; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 800; color: #fff; pointer-events: none; }
+  .lp-notch { width: 76px; height: 22px; border-radius: 20px; background: #140F1F; }
+  .lp-sig { display: flex; align-items: flex-end; gap: 2px; }
+  .lp-sig i { width: 3px; border-radius: 1px; background: currentColor; } .lp-sig i:nth-child(1) { height: 5px; } .lp-sig i:nth-child(2) { height: 7px; } .lp-sig i:nth-child(3) { height: 9px; }
+  .lp-sig b { width: 18px; height: 9px; border-radius: 3px; margin-left: 4px; box-shadow: inset 0 0 0 1.5px currentColor; background: linear-gradient(90deg, currentColor 70%, transparent 0) 2px 2px / 12px 5px no-repeat; }
+  .lp-screen { position: absolute; inset: 10px; border-radius: 37px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  @media (max-width: 340px) { .lp-device { scale: .9; margin-block: -31px; } }
+
+  /* ── The live Home (its sunrise colours stay in .app-home rules) ── */
+  .app-home.live .lv-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; overscroll-behavior-y: auto; }
+  .app-home.live .lv-scroll::-webkit-scrollbar { display: none; }
+  .app-home.live .lv-pin { position: sticky; top: 50px; z-index: 20; }
+  /* The status-bar strip, once the block is pinned: the sun lifted out of sight, as Home.jsx does (STUCK_SUN_Y). */
+  .app-home.live .lv-strip { position: absolute; left: 0; right: 0; top: 0; height: 50px; z-index: 25; opacity: 0; pointer-events: none; transition: opacity .2s; background: radial-gradient(circle at 86% -90px, rgba(255, 249, 224, 1) 0px, rgba(255, 224, 146, 1) 26px, rgba(255, 186, 84, .9) 60px, rgba(255, 140, 66, .58) 112px, rgba(246, 104, 64, .24) 178px, rgba(246, 104, 64, 0) 250px), #EC4B55; }
+  .app-home.live.stuck .lv-strip { opacity: 1; }
+  .app-home.live.stuck .lv-pin { background: radial-gradient(circle at 86% -140px, rgba(255, 249, 224, 1) 0px, rgba(255, 224, 146, 1) 26px, rgba(255, 186, 84, .9) 60px, rgba(255, 140, 66, .58) 112px, rgba(246, 104, 64, .24) 178px, rgba(246, 104, 64, 0) 250px), linear-gradient(180deg, #E5434F 0%, #DC3B49 100%); }
+  .app-home.live .lv-door { color: #fff; transition: color .3s; }
+  .app-home.live .lv-door[aria-selected='true'] { color: #D42A3C; }
+  .app-home.live .lv-pill { transition: transform .3s ease-out; }
+  .app-home.live[data-door='svc'] .lv-pill { transform: translateX(100%); }
+  .app-home.live .lv-chips { scrollbar-width: none; overscroll-behavior-x: contain; }
+  .app-home.live .lv-chips::-webkit-scrollbar { display: none; }
+  .app-home.live .lv-chip > span:nth-child(2) { font-weight: 700; }
+  .app-home.live .lv-chip[aria-pressed='true'] > span:nth-child(2) { font-weight: 800; }
+  .app-home.live .lv-chip[aria-pressed='true'] .lv-ul { background: #FFC21A; }
+  .app-home.live .lv-chip[aria-pressed='true'] .glyph svg { transform: scale(1.06); }
+
+  /* The grid, as a two-row slider: two cards at a time and the next peeking in. */
+  .app-home.live .lv-track { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; grid-auto-columns: 158px; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 12px; padding: 2px 12px 12px; scrollbar-width: none; }
+  .app-home.live .lv-track::-webkit-scrollbar { display: none; }
+  .app-home.live .lv-track.drag { scroll-snap-type: none; cursor: grabbing; }
+  .app-home.live .lv-track.drag a { pointer-events: none; }
+  .app-home.live .lv-cell { scroll-snap-align: start; min-width: 0; }
+  .app-home.live .lv-cell.end { grid-row: span 2; }
+  .app-home.live .lv-all { height: 100%; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 12px; border-radius: 14px; background: #F4EEFF; color: #6A2BD9; text-align: center; }
+  .app-home.live .lv-all b { font-size: 14px; font-weight: 800; line-height: 1.2; }
+  .app-home.live .lv-all span { font-size: 11.5px; font-weight: 700; color: #8C86A0; }
+  .app-home.live .lv-mark { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: #5B21A8; }
+  .app-home.live .lv-mark svg { width: 38px; height: 38px; overflow: visible; }
+  .app-home.live .lv-bar { width: 96px; height: 5px; margin: 2px auto 0; overflow: hidden; border-radius: 5px; background: #EFE7FF; }
+  .app-home.live .lv-bar i { display: block; height: 100%; width: calc(var(--w, .3) * 100%); margin-left: calc(var(--p, 0) * (100% - var(--w, .3) * 100%)); border-radius: 5px; background: #5B21B6; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-live-phone]').forEach(phone => {
+    const home = phone.querySelector<HTMLElement>('[data-live]')!
+    const screen = phone.querySelector<HTMLElement>('.lp-screen')!
+    const scroller = home.querySelector<HTMLElement>('[data-scroll]')!
+    const pin = home.querySelector<HTMLElement>('[data-pin]')!
+    const deck = home.querySelector<HTMLElement>('[data-deck]')!
+    const thumb = home.querySelector<HTMLElement>('[data-thumb]')!
+    /* Drawn at 390 px, scaled to this phone. */
+    const fit = () => phone.style.setProperty('--k', String((screen.clientWidth || 280) / 390))
+    fit(); addEventListener('resize', fit)
+    const track = () => home.querySelector<HTMLElement>(`[data-track="${home.dataset.door}"]`)!
+    const paint = () => {
+      const t = track(), max = t.scrollWidth - t.clientWidth
+      thumb.parentElement!.style.setProperty('--w', String(Math.min(1, t.clientWidth / Math.max(1, t.scrollWidth))))
+      thumb.parentElement!.style.setProperty('--p', String(max > 0 ? t.scrollLeft / max : 0))
+    }
+    scroller.addEventListener('scroll', () => home.classList.toggle('stuck', scroller.scrollTop >= 104), { passive: true })
+
+    home.querySelectorAll<HTMLButtonElement>('[data-door-btn]').forEach(b => b.addEventListener('click', () => {
+      const d = b.dataset.doorBtn!
+      home.dataset.door = d
+      home.querySelectorAll('[data-door-btn]').forEach(x => x.setAttribute('aria-selected', String(x === b)))
+      home.querySelectorAll<HTMLElement>('[data-for]').forEach(e => { e.hidden = e.dataset.for !== d })
+      home.querySelectorAll<HTMLElement>('[data-chips]').forEach(e => { e.hidden = e.dataset.chips !== d })
+      home.querySelectorAll<HTMLElement>('[data-track]').forEach(e => { e.hidden = e.dataset.track !== d })
+      paint()
+    }))
+    /* A mark filters the grid and takes the screen to it (Home.jsx pick → toGrid). */
+    home.querySelectorAll<HTMLElement>('[data-chips]').forEach(row => row.querySelectorAll<HTMLButtonElement>('[data-chip]').forEach(c => c.addEventListener('click', () => {
+      const id = c.dataset.chip!
+      row.querySelectorAll('[data-chip]').forEach(x => x.setAttribute('aria-pressed', String(x === c)))
+      const t = home.querySelector<HTMLElement>(`[data-track="${row.dataset.chips}"]`)!
+      t.querySelectorAll<HTMLElement>('.lv-cell').forEach(cell => { cell.hidden = !cell.dataset.in!.split(' ').includes(id) })
+      t.scrollTo({ left: 0 })
+      paint()
+      const top = deck.offsetTop - pin.offsetHeight - 50 + 8
+      if (id !== 'all' || scroller.scrollTop > top) scroller.scrollTo({ top, behavior: 'smooth' })
+    })))
+    home.querySelectorAll<HTMLElement>('[data-track]').forEach(t => {
+      t.addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true })
+      /* A mouse can drag the cards, as a finger swipes them; a drag is never a click. */
+      let x0 = 0, s0 = 0, down = false, moved = false
+      t.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; down = true; moved = false; x0 = e.clientX; s0 = t.scrollLeft })
+      addEventListener('pointermove', e => { if (!down) return; const dx = (e.clientX - x0) / ((t.getBoundingClientRect().width / t.offsetWidth) || 1); if (!moved && Math.abs(dx) > 6) { moved = true; t.classList.add('drag') } if (moved) t.scrollLeft = s0 - dx })
+      addEventListener('pointerup', () => { if (!down) return; down = false; if (moved) { const left = t.scrollLeft; t.classList.remove('drag'); t.scrollLeft = left } })
+      t.addEventListener('dragstart', e => e.preventDefault())
+    })
+    paint()
+  })
+</script>

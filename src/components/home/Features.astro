@@ -1,0 +1,44 @@
+---
+/** Around the booking: what else the app does, each with the app's own art. */
+import { FEATURES } from '../../data/site'
+import { artSrc } from '../../lib/data'
+---
+<section class="section feats" aria-labelledby="feats-title">
+  <div class="wrap">
+    <div class="head center">
+      <p class="eyebrow">More than booking</p>
+      <h2 id="feats-title" class="h2">Everything around the day,<br /><span class="hl">already in your pocket.</span></h2>
+    </div>
+    <ul class="bento">
+      {FEATURES.map((f, i) => (
+        <li class:list={['feat', 'card', 'reveal', `f-${f.id}`]}>
+          <img src={artSrc(f.art)} alt="" width="220" height="220" loading="lazy" />
+          <div class="ft"><h3 class="h4">{f.title}</h3><p>{f.body}</p></div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
+  .feat { position: relative; padding: 26px; overflow: hidden; display: flex; flex-direction: column; min-height: 300px; grid-column: span 2; }
+  .feat img { width: 150px; height: 150px; object-fit: contain; margin: -6px 0 10px -8px; transition: scale .6s var(--spring), rotate .6s var(--spring); }
+  .feat:hover img { scale: 1.06; rotate: -3deg; }
+  .feat h3 { font-size: 20px; letter-spacing: -0.01em; }
+  .feat p { margin-top: 8px; color: var(--ink-2); font-size: 15.5px; }
+  .f-invites, .f-menu { grid-column: span 4; flex-direction: row; gap: 20px; align-items: center; }
+  .f-track, .f-sambu { grid-column: span 3; }
+  .f-invites img, .f-menu img { width: 190px; height: 190px; margin: 0; flex: none; }
+  .f-invites .ft, .f-menu .ft { flex: 1; }
+  .f-invites img, .f-menu img { mix-blend-mode: multiply; }
+  .f-invites { background: linear-gradient(135deg, #FFF5F7, #fff 60%); }
+  .f-menu { background: linear-gradient(135deg, #FFF7EA, #fff 60%); }
+  .f-sambu img { width: 120px; height: 160px; }
+  @media (max-width: 980px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .feat, .f-invites, .f-menu, .f-track, .f-sambu { grid-column: span 1; flex-direction: column; align-items: flex-start; } .f-invites img, .f-menu img { width: 150px; height: 150px; } }
+  @media (max-width: 600px) {
+    .bento { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-inline: -16px; padding: 4px 16px 20px; scrollbar-width: none; }
+    .bento::-webkit-scrollbar { display: none; }
+    .feat { flex: 0 0 80%; scroll-snap-align: center; min-height: 0; }
+    .feat img, .f-invites img, .f-menu img { width: 120px; height: 120px; }
+  }
+</style>

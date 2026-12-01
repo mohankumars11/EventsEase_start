@@ -1,0 +1,75 @@
+---
+/**
+ * One celebration category: every occasion in it, each with the services
+ * the app plans for it (`must`) and the ones it often adds (`often`) —
+ * straight from the app's catalogue (data/occasions.js + templates.js).
+ */
+import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/PageHero.astro'
+import Icon from '../../components/Icon.astro'
+import DownloadBand from '../../components/DownloadBand.astro'
+import { CATEGORIES, SERVICE, artSrc, categoryArt, occasionArt, pictoSrc, type Category } from '../../lib/data'
+
+export function getStaticPaths() {
+  return CATEGORIES.map(c => ({ params: { id: c.id }, props: { c } }))
+}
+const { c } = Astro.props as { c: Category }
+const i = CATEGORIES.findIndex(x => x.id === c.id)
+const next = CATEGORIES[(i + 1) % CATEGORIES.length]
+const occ = [...c.occasions].sort((a, b) => Number(b.featured) - Number(a.featured))
+const svc = (id: string) => SERVICE[id]
+---
+<Base title={c.label} description={`${c.label}: ${c.occasions.length} occasions — ${c.line.toLowerCase()}. See what each one needs and book it in the Sambramo app.`}>
+  <PageHero eyebrow={`${c.occasions.length} occasions`} title={c.label} lede={`${c.line}. Pick one in the app and the plan is already drafted — the services below are what Sambramo suggests for each, and you can change every one.`}
+    art={categoryArt(c.id)} crumbs={[{ href: '/celebrations', label: 'Celebrations' }, { href: `/celebrations/${c.id}`, label: c.short }]} />
+
+  <div class="wrap list">
+    {occ.map(o => {
+      const a = occasionArt(o.id)
+      return (
+        <article class="o card" id={o.id} style={`--tone:${c.tone}`}>
+          {a ? <img src={artSrc(a)} alt="" width="120" height="120" loading="lazy" /> : <span class="o-mono" aria-hidden="true"><img src={pictoSrc(o.sig)} alt="" width="80" height="80" loading="lazy" /></span>}
+          <div class="o-body">
+            <h2 class="h4">{o.name}</h2>
+            {o.must.length > 0 && <p class="o-k">Planned for you</p>}
+            <ul class="o-svc">{o.must.filter(svc).map(id => <li><a href={`/services/${svc(id).slug}`}><span set:html={svc(id).icon} />{svc(id).label}</a></li>)}</ul>
+            {o.often.length > 0 && <><p class="o-k soft">Often added</p><ul class="o-svc soft">{o.often.filter(svc).map(id => <li><a href={`/services/${svc(id).slug}`}><span set:html={svc(id).icon} />{svc(id).label}</a></li>)}</ul></>}
+          </div>
+        </article>
+      )
+    })}
+  </div>
+
+  <div class="wrap nextc">
+    <a class="card card-lift nx" href={`/celebrations/${next.id}`}>
+      <img src={artSrc(categoryArt(next.id))} alt="" width="80" height="80" loading="lazy" />
+      <span><small>Next category</small><b>{next.label}</b></span>
+      <Icon name="ArrowRight" size={22} />
+    </a>
+  </div>
+  <DownloadBand title={`Plan your ${c.short.toLowerCase()} in the Sambramo app.`} />
+</Base>
+<style>
+  .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding-block: clamp(36px, 5vw, 64px) 24px; }
+  .o { display: flex; gap: 18px; padding: 20px; scroll-margin-top: 90px; }
+  .o:target { box-shadow: 0 0 0 2.5px var(--am), var(--lift-2); }
+  .o img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 5px var(--tone); }
+  .o-mono { width: 96px; height: 96px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--tone); color: #2E1A4F; font-size: 38px; font-weight: 800; }
+  /* Until an occasion has its own picture, the app shows its trade's pictogram (data/art.js). */
+  .o-mono img { width: 70%; height: 70%; border-radius: 0; box-shadow: none; object-fit: contain; }
+  .o-body { min-width: 0; flex: 1; }
+  .o .h4 { font-size: 19px; }
+  .o-k { margin-top: 10px; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ok-ink); }
+  .o-k.soft { color: var(--ink-3); }
+  .o-svc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .o-svc a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; font-size: 13.5px; font-weight: 800; background: var(--ok-tint); color: var(--ok-ink); }
+  .o-svc a span { display: grid; } .o-svc :global(svg) { width: 15px; height: 15px; }
+  .o-svc.soft a { background: #fff; color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--line-2); font-weight: 700; }
+  .o-svc a:hover { box-shadow: inset 0 0 0 1.5px currentColor; }
+  .nextc { padding-bottom: 8px; }
+  .nx { display: flex; align-items: center; gap: 16px; padding: 16px 22px; color: var(--am); }
+  .nx img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+  .nx span { flex: 1; } .nx small { display: block; font-size: 13px; font-weight: 700; color: var(--ink-3); } .nx b { font-size: 19px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+  @media (max-width: 860px) { .list { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 480px) { .o { flex-direction: column; } .o img, .o-mono { width: 72px; height: 72px; } }
+</style>

@@ -1,0 +1,117 @@
+---
+/**
+ * Refunds — "what happens to my money?", answered for each situation, in
+ * the app's own policy words (src/customer/data/policies.js: LADDER and
+ * the Cancellation & refunds sections). The picker is radio inputs and
+ * :has(); without :has() every answer simply shows.
+ */
+import Base from '../layouts/Base.astro'
+import PageHero from '../components/PageHero.astro'
+import Icon from '../components/Icon.astro'
+import DownloadBand from '../components/DownloadBand.astro'
+import { app } from '../lib/data'
+const pol = (app.policies as any).cancellation
+const sec = (re: RegExp) => pol.sections.find((s: any) => re.test(s.h))
+const L = app.ladder
+const SIT = [
+  ...L.map((r, i) => ({ id: `l${i}`, q: i === 0 ? 'I want to withdraw a request' : `I cancel ${r.when.charAt(0).toLowerCase()}${r.when.slice(1)}`, a: r.refund, credit: r.credit, note: r.note, tone: i < 2 ? 'ok' : i < 4 ? 'am' : 'no' })),
+  { id: 'master', q: 'The master cancelled or did not turn up', a: '100% refund for that booking', credit: null, note: sec(/master cancels/i)?.p.join(' '), tone: 'ok' },
+  { id: 'day', q: 'Something went wrong on the day', a: 'Reviewed — a partial refund or credit if the service clearly fell short', credit: null, note: sec(/on the day/i)?.p[0], tone: 'am' },
+  { id: 'force', q: 'The event could not happen (an order, a disaster)', a: 'What you paid becomes SAMBRAMO credit for 12 months', credit: null, note: sec(/circumstances/i)?.p.join(' '), tone: 'am' },
+]
+const how = sec(/how and when/i)
+const never = sec(/never refundable/i)
+const resched = sec(/rescheduling/i)
+---
+<Base title="Refunds" description="How SAMBRAMO refunds work: free to withdraw before a master accepts, a full refund if a master cancels, the cancellation ladder, and when money reaches you — 5–7 working days, or credit at once.">
+  <PageHero eyebrow="Refunds" title="Your money," mark="clearly accounted for." art="svc-guest_services"
+    lede="You pay SAMBRAMO, not the master, and only after a master accepts. If plans change, here is exactly what comes back — and when." />
+
+  <section class="section-tight" aria-labelledby="pick-title">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">What happens to my money?</p>
+        <h2 id="pick-title" class="h2">Pick what happened.<br /><span class="hl">See what comes back.</span></h2>
+      </div>
+      <div class="pick">
+        <fieldset class="qs">
+          <legend class="sr">Your situation</legend>
+          {SIT.map((s, i) => (
+            <label class="q"><input type="radio" name="sit" value={s.id} checked={i === 0} /><span class="dot" />{s.q}</label>
+          ))}
+        </fieldset>
+        <div class="as">
+          {SIT.map(s => (
+            <article class:list={['a', `t-${s.tone}`]} data-a={s.id}>
+              <p class="a-k">{s.q}</p>
+              <p class="a-v">{s.a}</p>
+              {s.credit && <p class="a-c"><Icon name="Wallet" size={16} />{s.credit.replace(/^or /, 'Or ')} — added at once, usable for 12 months</p>}
+              {s.note && <p class="a-n">{s.note}</p>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight when" aria-labelledby="when-title">
+    <div class="wrap">
+      <h2 id="when-title" class="h3">When the money reaches you</h2>
+      <ol class="tl">
+        <li><span class="disc"><Icon name="CheckCircle2" /></span><b>Approved</b><small>The time you tap Cancel is the time we use</small></li>
+        <li><span class="disc"><Icon name="Send" /></span><b>Within 3 working days</b><small>The refund is initiated</small></li>
+        <li><span class="disc"><Icon name="Landmark" /></span><b>5–7 working days</b><small>It reaches your UPI, card, bank or wallet</small></li>
+        <li><span class="disc"><Icon name="Zap" /></span><b>Credit: at once</b><small>SAMBRAMO credit is instant, for 12 months</small></li>
+      </ol>
+      {how && <div class="prose">{how.p.map((t: string) => <p>{t}</p>)}</div>}
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="nv-title">
+    <div class="wrap two">
+      {never && <article class="card box"><p class="eyebrow">Good to know</p><h2 id="nv-title" class="h3">{never.h.replace(/^\d+\.\s*/, '')}</h2><ul class="dots">{never.p.map((t: string) => <li>{t}</li>)}</ul></article>}
+      {resched && <article class="card box"><p class="eyebrow">Instead of cancelling</p><h2 class="h3">{resched.h.replace(/^\d+\.\s*/, '')}</h2><ul class="dots">{resched.p.map((t: string) => <li>{t}</li>)}</ul></article>}
+    </div>
+    <div class="wrap more">
+      <a class="btn btn-soft" href="/legal/cancellation"><Icon name="FileText" size={18} />Read the full Cancellation &amp; refunds policy</a>
+      <a class="btn btn-ghost" href="/help">Raise it with us<Icon name="ArrowRight" size={18} /></a>
+    </div>
+  </section>
+  <DownloadBand />
+</Base>
+<style>
+  .pick { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+  .qs { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .q { position: relative; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 12px 16px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); font-weight: 800; font-size: 15px; cursor: pointer; transition: box-shadow .2s, background .2s; }
+  .q input { position: absolute; opacity: 0; pointer-events: none; }
+  .q .dot { width: 20px; height: 20px; border-radius: 6px; flex: none; box-shadow: inset 0 0 0 2px var(--am-300); }
+  .q:has(input:checked) { background: var(--am-50); box-shadow: inset 0 0 0 2px var(--splash); color: var(--am-ink); }
+  .q:has(input:checked) .dot { background: var(--splash); box-shadow: inset 0 0 0 5px var(--am-50); }
+  .q:has(input:focus-visible) { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+  .as { position: sticky; top: 92px; display: grid; gap: 12px; }
+  .a { padding: clamp(22px, 3vw, 32px); border-radius: var(--r-xl); background: #fff; box-shadow: var(--lift-2); }
+  .a-k { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .a-v { margin-top: 8px; font-size: clamp(24px, 2.8vw, 34px); font-weight: 800; line-height: 1.2; }
+  .t-ok .a-v { color: var(--ok-ink); } .t-am .a-v { color: var(--splash); } .t-no .a-v { color: #475569; }
+  .a-c { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--am-50); color: var(--am-ink); font-weight: 800; font-size: 15px; }
+  .a-n { margin-top: 14px; color: var(--ink-2); font-size: 15.5px; line-height: 1.6; }
+  @supports selector(:has(*)) {
+    .a { display: none; }
+    .pick:has(input[value='l0']:checked) [data-a='l0'], .pick:has(input[value='l1']:checked) [data-a='l1'], .pick:has(input[value='l2']:checked) [data-a='l2'],
+    .pick:has(input[value='l3']:checked) [data-a='l3'], .pick:has(input[value='l4']:checked) [data-a='l4'], .pick:has(input[value='l5']:checked) [data-a='l5'],
+    .pick:has(input[value='master']:checked) [data-a='master'], .pick:has(input[value='day']:checked) [data-a='day'], .pick:has(input[value='force']:checked) [data-a='force'] { display: block; animation: reveal-scale .35s var(--ease) both; }
+  }
+  .when { background: linear-gradient(180deg, #fff, var(--ok-tint) 50%, #fff); }
+  .tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 20px; }
+  .tl li { display: grid; gap: 4px; padding: 18px; border-radius: var(--r-lg); background: #fff; box-shadow: var(--hair); }
+  .tl .disc { background: var(--ok-tint); color: var(--ok-ink); margin-bottom: 8px; }
+  .tl b { font-size: 16.5px; font-weight: 800; } .tl small { font-size: 14px; color: var(--ink-2); }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .box { padding: clamp(22px, 3vw, 32px); display: grid; gap: 12px; align-content: start; }
+  .dots { display: grid; gap: 10px; }
+  .dots li { display: flex; gap: 10px; font-size: 15px; color: var(--ink-2); line-height: 1.55; }
+  .dots li::before { content: ''; width: 7px; height: 7px; margin-top: 9px; border-radius: 50%; background: var(--brand-2); flex: none; }
+  .more { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  @media (max-width: 900px) { .pick, .two { grid-template-columns: minmax(0, 1fr); } .as { position: static; } .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .tl { grid-template-columns: minmax(0, 1fr); } }
+</style>

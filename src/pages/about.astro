@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro'
+import PageHero from '../components/PageHero.astro'
+import Icon from '../components/Icon.astro'
+import Name from '../components/home/Name.astro'
+import DownloadBand from '../components/DownloadBand.astro'
+import { SITE, COUNTS } from '../data/site'
+/* What Sambramo holds itself to — each one is a rule already built into the app. */
+const PRINCIPLES = [
+  ['IndianRupee', 'A real price, never a fake one', 'No struck-out “was” prices, no fee that appears at checkout. The price a customer sees is a price everyone without an offer pays, and an offer never goes below the master’s own rate.'],
+  ['Handshake', 'Fair to the people who do the work', 'Requests go to one master first, not to ten at once, and backups rotate towards whoever has had the fewest jobs this month. A partner who keeps losing to a broadcast eventually leaves.'],
+  ['Leaf', 'Honest food', 'Veg is asked, never guessed. A dish that has not been reviewed is not called veg, Jain is treated as a diet of its own, and devotional words stay on veg menus only.'],
+  ['EyeOff', 'Private places', 'A master’s home or shop is never shown to anyone. Only on the event day, after payment, does a customer see them — on the trip to their door.'],
+  ['MessageCircle', 'One question at a time', 'Planning a celebration should not feel like filling a form. Every choice is a tap, every question has “type my own”, and nothing is mandatory that does not need to be.'],
+  ['MapPin', `${SITE.city} first`, `We are starting in one city so we can get it right — ${COUNTS.occasions} occasions, ${COUNTS.services} services, and the masters who know how this city celebrates.`],
+]
+---
+<Base title="About" description="Sambramo is named after ಸಂಭ್ರಮ, the Kannada word for a celebration and its joy. We built the app so families can celebrate without a hundred phone calls — and so the masters who make it happen are treated fairly." kannada>
+  <PageHero eyebrow="About Sambramo" title="We take the calls," mark="so you can take the photos." art="occ-naming-ceremony"
+    lede="Every Indian celebration runs on a quiet army: the priest, the cook, the decorator, the photographer, the uncle who drives the cake across town. Planning one means calling all of them, comparing prices that are never written down, and paying advances to strangers. Sambramo puts that whole army in one app — and treats it fairly." />
+  <Name />
+  <section class="section-tight" aria-labelledby="pr-title">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">What we hold ourselves to</p>
+        <h2 id="pr-title" class="h2">Six promises,<br /><span class="hl">already written into the app.</span></h2>
+      </div>
+      <ul class="pr">
+        {PRINCIPLES.map(([ic, t, d]) => <li class="card reveal"><span class="disc"><Icon name={ic} /></span><h3 class="h4">{t}</h3><p>{d}</p></li>)}
+      </ul>
+    </div>
+  </section>
+  <DownloadBand />
+</Base>
+<style>
+  .pr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .pr li { padding: 24px; }
+  .pr .disc { background: var(--am-50); color: var(--am); }
+  .pr li:nth-child(3n + 2) .disc { background: var(--ok-tint); color: var(--ok-ink); }
+  .pr li:nth-child(3n) .disc { background: var(--rose-tint); color: var(--rose); }
+  .pr .h4 { margin-top: 16px; font-size: 19px; } .pr p { margin-top: 6px; color: var(--ink-2); font-size: 15.5px; }
+  @media (max-width: 960px) { .pr { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .pr { grid-template-columns: minmax(0, 1fr); } }
+</style>

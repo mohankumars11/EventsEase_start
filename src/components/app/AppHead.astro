@@ -1,0 +1,84 @@
+---
+/**
+ * The top of the app's Home (customer screens/Home.jsx): the location row
+ * and the promise — "Book in Minutes", the rotating trade, the Instant
+ * Booking faces — on the coral sunrise. Shared by both phones on the site:
+ * the walkthrough's Home (AppHome) and the one you can use (AppLive).
+ *
+ * The sunrise colours live in the .app-home rules below and nowhere else
+ * on the site; check-site.mjs sets them aside and fails .app-home outside
+ * a phone.
+ */
+import Icon from '../Icon.astro'
+import Rot from './Rot.astro'
+import { HOME } from '../../lib/data'
+---
+    <div class="sun-head relative">
+      <span class="sun-rays pointer-events-none absolute inset-0 overflow-hidden"></span>
+      <div class="relative flex items-center justify-between gap-2 px-4 pt-[60px]">
+        <span class="flex min-w-0 items-center gap-2.5 text-left">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-white/20"><Icon name="MapPin" size={18} stroke={1.8} class="pin fill-white" /></span>
+          <span class="min-w-0">
+            <span class="flex items-center gap-0.5 text-[16px] font-extrabold leading-tight tracking-[-0.02em] text-white"><span class="truncate">Jayanagar</span><Icon name="ChevronDown" size={15} stroke={2.6} class="shrink-0" /></span>
+            <span class="block truncate text-[11.5px] font-semibold leading-tight text-white/85">Bengaluru, 560041</span>
+          </span>
+        </span>
+        <span class="flex shrink-0 items-center gap-1.5">
+          <span class="grid h-9 w-9 place-items-center rounded-full bg-white/45 text-[#3A1D0E] shadow-[inset_0_0_0_1px_rgba(255,255,255,.55)]"><Icon name="Headset" size={17} /></span>
+          <span class="relative grid h-9 w-9 place-items-center rounded-full bg-white text-[#DB2777] shadow-[0_4px_10px_-6px_rgba(0,0,0,.45)]">
+            <Icon name="Mail" size={17} stroke={2.2} />
+            <span class="absolute -right-1.5 -top-2 rounded-full bg-[#FFC21A] px-1 py-[1px] text-[8.5px] font-black tracking-[0.04em] text-[#1C1033]">NEW</span>
+          </span>
+        </span>
+      </div>
+      <div class="relative flex items-center gap-2.5 px-4 pb-2.5 pt-2">
+        <span class="sun-yellow grid h-9 w-9 shrink-0 place-items-center rounded-[10px] shadow-[0_6px_12px_-8px_rgba(0,0,0,.55)]"><Icon name="Zap" size={19} stroke={1.8} class="zap text-[#1C1033]" /></span>
+        <span class="min-w-0 flex-1">
+          <span class="block whitespace-nowrap text-[16.5px] font-extrabold leading-[1.1] tracking-[-0.025em] text-white">Book in Minutes</span>
+          <span class="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-semibold leading-tight text-white/95">Book<Rot items={HOME.bookable} every={1500} class="font-semibold text-white" /></span>
+        </span>
+        <span class="h-7 w-px shrink-0 bg-white/45"></span>
+        <span class="sun-yellow relative h-[40px] w-[132px] shrink-0 overflow-hidden rounded-[13px] shadow-[inset_0_1px_0_rgba(255,255,255,.55),inset_0_-2px_0_rgba(150,90,0,.22),0_8px_16px_-10px_rgba(0,0,0,.5)]">
+          <span class="rot flap absolute inset-0" data-rot data-every="2600">
+            {HOME.flaps.map(([top, sub, mark], i) => (
+              <span class:list={{ on: i === 0 }}>
+                <span class="flex h-[12px] items-center justify-center gap-1 whitespace-nowrap text-[12px] font-extrabold leading-none tracking-[-0.02em] text-[#1C1033]"><Icon name="Zap" size={11} class="shrink-0 fill-current" />{top}</span>
+                <span class="flex h-[12px] items-center justify-center gap-1.5 whitespace-nowrap text-[10.5px] font-semibold leading-none text-[#2A1B00]">
+                  {mark === 'live'
+                    ? <span class="relative grid h-2 w-2 place-items-center"><span class="absolute h-2 w-2 animate-ping rounded-full bg-[#16A34A] opacity-75"></span><span class="h-2 w-2 rounded-full bg-[#16A34A]"></span></span>
+                    : <span class="grid h-3 w-3 place-items-center rounded-full bg-[#16A34A] text-[7px] font-black text-white">{mark === 'rupee' ? '₹' : '✓'}</span>}
+                  {sub}
+                </span>
+              </span>
+            ))}
+          </span>
+        </span>
+      </div>
+    </div>
+
+<style is:global>
+  /* The app's Home, at its own width, scaled into the phone (--k is set by AppPhone). */
+  .app-home { position: absolute; left: 0; top: 0; width: 390px; height: calc(100% / var(--k, .718)); transform: scale(var(--k, .718)); transform-origin: 0 0; font-family: 'Manrope', system-ui, sans-serif; line-height: 1.5; color: #1C1033; text-align: left; }
+  .app-home svg { display: block; }
+  .app-home .rot.flap > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; overflow: visible; }
+  .app-home .glyph svg { width: 34px; height: 34px; overflow: visible; filter: saturate(1.3) contrast(1.1) brightness(1.08) drop-shadow(0 4px 6px rgba(70, 4, 16, .4)); }
+  .app-home .chip3d.tapped .glyph svg { transform: scale(1.06); }
+  .app-home .chip3d.tapped > span:last-child { background: #FFC21A; }
+  .app-home .chip3d.tapped > span:nth-child(2) { font-weight: 800; }
+  .app-home .hint > span:nth-child(6n + 1) { color: #7C3AED; } .app-home .hint > span:nth-child(6n + 2) { color: #DB2777; } .app-home .hint > span:nth-child(6n + 3) { color: #0C831F; }
+  .app-home .hint > span:nth-child(6n + 4) { color: #0F766E; } .app-home .hint > span:nth-child(6n + 5) { color: #C026D3; } .app-home .hint > span:nth-child(6n) { color: #7C3AED; }
+
+  /* ── The sunrise (screens/Home.jsx SKY, sunAt, raysAt, STREAK) — the app's colours, here only ── */
+  .app-home .sun-head { background: radial-gradient(circle at 86% 2px, rgba(255, 249, 224, 1) 0px, rgba(255, 224, 146, 1) 26px, rgba(255, 186, 84, .9) 60px, rgba(255, 140, 66, .58) 112px, rgba(246, 104, 64, .24) 178px, rgba(246, 104, 64, 0) 250px), radial-gradient(580px 330px at 86% 2px, rgba(255, 160, 92, .55) 0%, rgba(255, 160, 92, 0) 72%), linear-gradient(166deg, rgba(255, 176, 128, 0) 0%, rgba(255, 176, 128, .16) 40%, rgba(255, 176, 128, 0) 66%), linear-gradient(180deg, #EC4B55 0%, #E5434F 100%); }
+  .app-home .sun-rays { background: repeating-conic-gradient(from 196deg at 86% 2px, rgba(255, 226, 182, .15) 0deg 2.6deg, rgba(255, 226, 182, 0) 2.6deg 9deg); -webkit-mask-image: radial-gradient(circle at 86% 2px, #000 0px, rgba(0, 0, 0, .5) 130px, transparent 330px); mask-image: radial-gradient(circle at 86% 2px, #000 0px, rgba(0, 0, 0, .5) 130px, transparent 330px); }
+  /* The pinned block paints the same sun, shifted up by the head's height (154 px), so there is no seam. */
+  .app-home .sun-pin { background: radial-gradient(circle at 86% -152px, rgba(255, 249, 224, 1) 0px, rgba(255, 224, 146, 1) 26px, rgba(255, 186, 84, .9) 60px, rgba(255, 140, 66, .58) 112px, rgba(246, 104, 64, .24) 178px, rgba(246, 104, 64, 0) 250px), radial-gradient(580px 330px at 86% -152px, rgba(255, 160, 92, .55) 0%, rgba(255, 160, 92, 0) 72%), linear-gradient(180deg, #E5434F 0%, #DC3B49 100%); }
+  .app-home .sun-rays-pin { background: repeating-conic-gradient(from 196deg at 86% -152px, rgba(255, 226, 182, .15) 0deg 2.6deg, rgba(255, 226, 182, 0) 2.6deg 9deg); -webkit-mask-image: radial-gradient(circle at 86% -152px, #000 0px, rgba(0, 0, 0, .5) 130px, transparent 330px); mask-image: radial-gradient(circle at 86% -152px, #000 0px, rgba(0, 0, 0, .5) 130px, transparent 330px); }
+  .app-home .sun-yellow { background: linear-gradient(135deg, #FFD54A 0%, #FFC21A 100%); }
+  .app-home .zap { fill: #F97316; }
+  .app-home .pin { color: #D42A3C; }
+  .app-home .door-on { color: #D42A3C; }
+  .app-home .offer { background: linear-gradient(135deg, rgba(245, 158, 11, .07) 0%, rgba(245, 158, 11, .19) 100%); box-shadow: inset 0 0 0 1px rgba(245, 158, 11, .33); }
+  .app-home .offer-tag { color: #B45309; background: rgba(245, 158, 11, .19); }
+  .app-home .offer-book { background: #B45309; }
+</style>

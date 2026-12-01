@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro'
+import Icon from '../components/Icon.astro'
+---
+<Base title="Page not found" noindex>
+  <section class="top-band nf">
+    <div class="wrap-narrow center">
+      <img src="/art/sambu.webp" alt="" width="180" height="240" />
+      <p class="eyebrow plain">404</p>
+      <h1 class="h2">This page went to a different party.</h1>
+      <p class="lede">The link may be old, or the page may have moved. Everything else is right where it was.</p>
+      <div class="row">
+        <a class="btn btn-white" href="/"><Icon name="Home" />Back to home</a>
+        <a class="btn btn-glass" href="/celebrations">Browse celebrations</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { padding: calc(68px + clamp(56px, 8vw, 110px)) 0 clamp(64px, 8vw, 110px); }
+  .nf .wrap-narrow { display: grid; justify-items: center; gap: 16px; }
+  .nf .h2 { color: #fff; }
+  .nf img { width: 150px; height: 150px; object-fit: cover; border-radius: 50%; background: #fff; box-shadow: 0 0 0 8px rgba(196, 167, 255, .35); animation: bob 4s ease-in-out infinite; }
+  .row { justify-content: center; margin-top: 8px; }
+</style>

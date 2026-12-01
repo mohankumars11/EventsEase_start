@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/PageHero.astro'
+import Icon from '../../components/Icon.astro'
+import { app } from '../../lib/data'
+const docs = [
+  ...app.policyList.map(k => ({ href: `/legal/${k}`, title: (app.policies as any)[k].title, line: (app.policies as any)[k].summary[0], v: app.policyVersion })),
+  { href: '/legal/partner-agreement', title: 'Partner agreement', line: 'What every partner signs in the partner app — the rules that matter, then the full terms.', v: app.partner.version },
+]
+---
+<Base title="Policies" description="Sambramo's policies — cancellation and refunds, terms of use, privacy, what masters supply, and the partner agreement — the same words the app shows.">
+  <PageHero eyebrow="Policies" title="Clear, fair," mark="and always here." lede="The same policies the app shows, in the same words: the short version first, the full text underneath. Nothing hidden." />
+  <section class="section-tight">
+    <div class="wrap">
+      <ul class="docs">
+        {docs.map(d => <li><a class="card card-lift d" href={d.href}><span class="disc"><Icon name="FileText" /></span><span class="t"><b>{d.title}</b><small>{d.line}</small><em>Version {d.v}</em></span><Icon name="ArrowRight" size={20} /></a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .docs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .d { display: flex; gap: 16px; align-items: center; padding: 22px; height: 100%; color: var(--am); }
+  .d .disc { background: var(--am-50); color: var(--am); }
+  .t { flex: 1; display: grid; gap: 3px; }
+  .t b { font-size: 18px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+  .t small { font-size: 14.5px; color: var(--ink-2); } .t em { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--ink-3); }
+  @media (max-width: 760px) { .docs { grid-template-columns: minmax(0, 1fr); } }
+</style>

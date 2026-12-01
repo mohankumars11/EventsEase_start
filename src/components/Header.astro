@@ -1,0 +1,116 @@
+---
+/**
+ * The site header. On the home page it sits on the splash purple in white ink
+ * (tone="splash") and turns white once the page scrolls; elsewhere it is white.
+ *
+ * The mobile menu is a SIBLING of the header, never a child: the stuck
+ * header gets a backdrop blur, and a blurred ancestor becomes the
+ * containing block of any position:fixed descendant — the sheet would be
+ * trapped inside the 64px bar.
+ */
+import SiteName from './SiteName.astro'
+import Icon from './Icon.astro'
+import { NAV, STORE } from '../data/site'
+interface Props { tone?: 'splash' | 'light' }
+const { tone = 'light' } = Astro.props
+const here = Astro.url.pathname.replace(/\/$/, '') || '/'
+const MENU = [
+  { href: '/', label: 'Home', icon: 'House' },
+  { href: '/celebrations', label: 'Celebrations', icon: 'PartyPopper' },
+  { href: '/services', label: 'Services', icon: 'LayoutGrid' },
+  { href: '/how-it-works', label: 'How it works', icon: 'Route' },
+  { href: '/rewards', label: 'Rewards', icon: 'Gift' },
+  { href: '/safety', label: 'Safety', icon: 'ShieldCheck' },
+  { href: '/partners', label: 'For partners', icon: 'Store' },
+  { href: '/faq', label: 'FAQ', icon: 'CircleHelp' },
+  { href: '/about', label: 'About Sambramo', icon: 'Heart' },
+  { href: '/help', label: 'Help & contact', icon: 'Headset' },
+]
+---
+<header class="site-head" data-tone={tone} data-head>
+  <div class="wrap head-row">
+    <a href="/" class="brand" aria-label="Sambramo — home"><SiteName size="21px" /></a>
+    <nav class="nav" aria-label="Main">
+      {NAV.map(n => <a href={n.href} aria-current={here.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <div class="head-cta">
+      <a href={STORE.customer.smart} class="btn btn-sm head-get" data-get="customer" data-book="customer"><Icon name="CalendarCheck2" size={18} />Book now</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-btn>
+        <span class="sr">Menu</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+</header>
+<div id="site-menu" class="menu" hidden data-menu>
+  <nav class="wrap menu-nav" aria-label="Mobile">
+    {MENU.map(n => (
+      <a href={n.href} aria-current={(n.href === '/' ? here === '/' : here.startsWith(n.href)) ? 'page' : undefined}>
+        <span class="mi"><Icon name={n.icon} size={20} /></span><span class="ml">{n.label}</span><Icon name="ChevronRight" size={20} class="mc" />
+      </a>
+    ))}
+    <p class="menu-k">Book in the app — free to request</p>
+    <div class="menu-cta">
+      <a href={STORE.customer.smart} class="btn btn-primary" data-get="customer" data-book="customer"><Icon name="CalendarCheck2" />Book now</a>
+      <a href={STORE.partner.smart} class="btn btn-soft" data-get="partner" data-book="partner"><Icon name="Store" />Join as a master</a>
+    </div>
+  </nav>
+</div>
+
+<style>
+  .site-head { position: sticky; top: 0; z-index: 60; height: 68px; display: flex; align-items: center; transition: background-color .3s, box-shadow .3s, color .3s; color: var(--ink); background: #fff; box-shadow: 0 1px 0 var(--line); }
+  .site-head[data-tone='splash']:not(.is-stuck) { background: transparent; box-shadow: none; color: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .head-row { display: flex; align-items: center; gap: 24px; }
+  .brand { display: inline-flex; padding: 6px 0; color: var(--am); }
+  .site-head[data-tone='splash']:not(.is-stuck) .brand { color: #fff; text-shadow: 0 0 1px rgba(255, 255, 255, .9), 0 5px 24px rgba(255, 255, 255, .08); }
+  .nav { display: flex; gap: 4px; margin-inline: auto; }
+  .nav a { padding: 9px 12px; border-radius: 12px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; opacity: .86; transition: background-color .2s, opacity .2s; }
+  .nav a:hover { opacity: 1; background: rgba(106, 43, 217, .08); }
+  .site-head[data-tone='splash']:not(.is-stuck) .nav a:hover { background: rgba(255, 255, 255, .14); }
+  .nav a[aria-current='page'] { opacity: 1; color: var(--am); background: var(--am-50); }
+  .head-cta { display: flex; align-items: center; gap: 8px; }
+  .head-get { color: #fff; background: linear-gradient(180deg, #6F2FE0, var(--am)); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -3px 0 rgba(30,6,80,.35), 0 10px 20px -12px rgba(91,33,168,.8); }
+  .site-head[data-tone='splash']:not(.is-stuck) .head-get { background: #fff; color: var(--splash); box-shadow: inset 0 -3px 0 rgba(20,15,31,.1), 0 12px 24px -14px rgba(10,2,30,.6); }
+  .menu-btn { display: none; width: 44px; height: 44px; border-radius: 14px; place-items: center; }
+  /* The standard menu icon: three lines, which turn into an × when the menu is open. */
+  .bars { display: grid; gap: 5px; width: 22px; }
+  .bars i { display: block; height: 2.4px; border-radius: 2px; background: currentColor; transition: transform .3s var(--ease), opacity .2s; }
+  .menu-btn[aria-expanded='true'] .bars i:first-child { transform: translateY(7.4px) rotate(45deg); }
+  .menu-btn[aria-expanded='true'] .bars i:nth-child(2) { opacity: 0; transform: scaleX(.2); }
+  .menu-btn[aria-expanded='true'] .bars i:last-child { transform: translateY(-7.4px) rotate(-45deg); }
+  .menu { position: fixed; inset: 68px 0 0 0; z-index: 59; background: #fff; overflow-y: auto; padding: 8px 0 32px; animation: menu-in .28s var(--ease); }
+  @keyframes menu-in { from { opacity: 0; } to { opacity: 1; } }
+  .menu-nav { display: grid; }
+  .menu-nav > a { display: flex; align-items: center; gap: 14px; padding: 12px 4px; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; border-bottom: 1px solid var(--line); }
+  .mi { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 13px; color: var(--am); background: var(--am-50); box-shadow: inset 0 0 0 1px var(--am-200); }
+  .ml { flex: 1; min-width: 0; }
+  .menu-nav > a :global(.mc) { color: var(--ink-3); flex: none; }
+  .menu-nav > a[aria-current='page'] { color: var(--am); }
+  .menu-nav > a[aria-current='page'] .mi { color: #fff; background: var(--splash); box-shadow: none; }
+  .menu-k { margin-top: 22px; font-size: 12.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+  .menu-cta { display: grid; gap: 10px; margin-top: 10px; }
+  @media (max-width: 1120px) {
+    .nav { display: none; }
+    .head-cta { margin-left: auto; }
+    .menu-btn { display: grid; }
+  }
+  @media (max-width: 380px) { .head-get { padding: 0 12px; font-size: 13.5px; } .head-get :global(svg) { display: none; } }
+</style>
+
+<script>
+  const head = document.querySelector<HTMLElement>('[data-head]')
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]')
+  const menu = document.querySelector<HTMLElement>('[data-menu]')
+  if (head) {
+    const set = () => head.classList.toggle('is-stuck', window.scrollY > 12 || btn?.getAttribute('aria-expanded') === 'true')
+    set(); window.addEventListener('scroll', set, { passive: true })
+    btn?.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true'
+      btn.setAttribute('aria-expanded', String(open))
+      if (menu) menu.hidden = !open
+      document.documentElement.style.overflow = open ? 'hidden' : ''
+      set()
+    })
+    menu?.addEventListener('click', e => { if ((e.target as HTMLElement).closest('a')) { btn?.setAttribute('aria-expanded', 'false'); menu.hidden = true; document.documentElement.style.overflow = '' } })
+    window.addEventListener('keydown', e => { if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') btn.click() })
+  }
+</script>

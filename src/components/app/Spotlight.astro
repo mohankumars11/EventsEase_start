@@ -1,0 +1,132 @@
+---
+/**
+ * "In the spotlight" — the app's Home carousel (customer ui/Spotlight.jsx),
+ * at the app's own sizes, for the phone you can use (AppLive): one big card
+ * in the middle, the next ones peeking in, smaller and faded, following the
+ * finger; the name under it, its hook, a solid Book now, and the dots.
+ *
+ * Same occasions, hooks and 1024 px pictures as the app (screens/Home.jsx
+ * SPOT_OCC). The app's badges ("Most booked", "Trending") are left off: a
+ * pre-launch site cannot back them; the category stands in their place.
+ * It loops — three copies, the middle one real — so both sides always show.
+ * Must sit inside an `.app-ui` element at the app's 390 px width.
+ */
+import Icon from '../Icon.astro'
+import { HOME, OCCASIONS, CATEGORIES, hdSrc } from '../../lib/data'
+import { STORE } from '../../data/site'
+const items = HOME.spotOcc.map(x => {
+  const o = OCCASIONS.find(y => y.id === x.id)!
+  const c = CATEGORIES.find(y => y.id === o.category)!
+  return { id: o.id, name: o.name, hook: x.hook, cat: c.short, href: `/celebrations/${c.id}#${o.id}`, art: hdSrc(`occ-${o.id}`) }
+})
+---
+<section class="spot" data-spot>
+  <div class="spot-head">
+    <div>
+      <p class="spot-k">Handpicked for you</p>
+      <p class="spot-t">In the spotlight</p>
+    </div>
+    <span class="spot-n" data-spot-n>1/{items.length}</span>
+  </div>
+
+  <div class="spot-track" data-spot-track>
+    {[...items, ...items, ...items].map((x, j) => {
+      const copy = j < items.length || j >= 2 * items.length
+      return (
+        <a href={x.href} class="spot-card" aria-label={copy ? undefined : x.name} aria-hidden={copy ? 'true' : undefined} tabindex={copy ? -1 : undefined}>
+          <span class="spot-frame">
+            <img src={x.art} alt="" width="452" height="603" loading="lazy" decoding="async" draggable="false" />
+            <span class="spot-badge">{x.cat}</span>
+            <span class="spot-go"><Icon name="ArrowUpRight" size={19} /></span>
+          </span>
+        </a>
+      )
+    })}
+  </div>
+
+  <div class="spot-foot">
+    <div class="spot-copy" aria-live="polite">
+      {items.map((x, k) => <div class:list={['spot-say', { on: k === 0 }]} data-spot-say={k} hidden={k !== 0}><p class="spot-name">{x.name}</p><p class="spot-hook">{x.hook}</p></div>)}
+    </div>
+    <a href={STORE.customer.smart} class="spot-book" data-get="customer" data-book="customer">Book now<Icon name="ChevronRight" size={19} /></a>
+    <div class="spot-dots" aria-hidden="true">{items.map((_, k) => <span class:list={{ on: k === 0 }} />)}</div>
+  </div>
+</section>
+
+<style>
+  /* ui/Spotlight.jsx, its own sizes (the phone is drawn at 390 px). */
+  .spot { padding: 20px 0 8px; background: #fff; }
+  .spot-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 16px; }
+  .spot-k { font-size: 11px; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: #6D28D9; }
+  .spot-t { margin-top: 4px; font-size: 27px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; color: #2E1065; }
+  .spot-n { flex: none; padding: 6px 14px; border-radius: 99px; background: #EFE7FF; font-size: 14px; font-weight: 800; color: #2E1065; font-variant-numeric: tabular-nums; }
+  .spot-track { --w: 226px; display: flex; align-items: center; gap: 12px; margin-top: 16px; padding-block: 12px; padding-inline: calc(50% - var(--w) / 2); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .spot-track::-webkit-scrollbar { display: none; }
+  .spot-card { flex: none; width: var(--w); scroll-snap-align: center; will-change: transform; }
+  .spot-frame { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 24px; background: #fff; box-shadow: 0 0 0 1px #ECE6F6, 0 22px 40px -24px rgba(46, 16, 101, .45); }
+  .spot-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+  .spot-badge { position: absolute; left: 12px; top: 12px; padding: 6px 12px; border-radius: 99px; background: rgba(42, 31, 61, .75); color: #fff; font-size: 12px; font-weight: 800; }
+  .spot-go { position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: rgba(42, 31, 61, .7); color: #fff; }
+  .spot-foot { display: grid; justify-items: center; padding: 0 20px; margin-top: 12px; text-align: center; }
+  .spot-copy { display: grid; min-height: 84px; }
+  .spot-say { grid-area: 1 / 1; }
+  .spot-say.on { animation: spot-rise .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+  @keyframes spot-rise { from { opacity: 0; transform: translateY(7px) scale(.98); } to { opacity: 1; transform: none; } }
+  .spot-name { font-size: 30px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; color: #2E1065; }
+  .spot-hook { margin-top: 8px; font-size: 15px; font-weight: 600; line-height: 1.35; color: #6B6480; }
+  .spot-book { display: flex; align-items: center; gap: 8px; height: 52px; margin-top: 16px; padding: 0 32px; border-radius: 99px; color: #fff; font-size: 17px; font-weight: 800; background: linear-gradient(90deg, #5B21B6, #6D28D9); box-shadow: 0 14px 26px -14px rgba(91, 33, 182, .9); transition: scale .25s var(--spring); }
+  .spot-book:active { scale: .96; }
+  .spot-dots { display: flex; gap: 6px; margin-top: 16px; }
+  .spot-dots span { width: 8px; height: 8px; border-radius: 99px; background: #C9C2D6; transition: width .3s, background-color .3s; }
+  .spot-dots span.on { width: 28px; background: #5B21B6; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-spot]').forEach(root => {
+    const track = root.querySelector<HTMLElement>('[data-spot-track]')!
+    const cards = [...track.children] as HTMLElement[]
+    const says = [...root.querySelectorAll<HTMLElement>('[data-spot-say]')]
+    const dots = [...root.querySelectorAll<HTMLElement>('.spot-dots span')]
+    const n = root.querySelector<HTMLElement>('[data-spot-n]')
+    const N = says.length
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    /* The phone is drawn at 390 px and scaled: rects are on screen, scroll is in the phone's own px. */
+    const k = () => (track.getBoundingClientRect().width / track.offsetWidth) || 1
+    let at = N, raf = 0, held = 0, seen = false, settle = 0
+    const center = (i: number, smooth = true) => {
+      const c = cards[i]; if (!c) return
+      const tr = track.getBoundingClientRect(), rc = c.getBoundingClientRect()
+      track.scrollTo({ left: track.scrollLeft + ((rc.left + rc.width / 2) - (tr.left + tr.width / 2)) / k(), behavior: smooth && !reduce ? 'smooth' : 'auto' })
+    }
+    /* Each card's size and light follow its distance from the centre, every frame (Spotlight.jsx paint). */
+    const paint = () => {
+      raf = 0
+      const s = k(), tr = track.getBoundingClientRect(), mid = tr.left + tr.width / 2
+      let best = 0, d = Infinity
+      cards.forEach((c, i) => {
+        const rc = c.getBoundingClientRect(), dd = (rc.left + rc.width / 2 - mid) / s
+        const f = Math.min(1, Math.abs(dd) / (c.offsetWidth + 12))
+        c.style.transform = `scale(${1 - 0.14 * f})`
+        c.style.opacity = String(1 - 0.45 * f)
+        if (Math.abs(dd) < d) { d = Math.abs(dd); best = i }
+      })
+      if (best % N !== at % N) {
+        const was = at % N, now = best % N
+        says[was].hidden = true; says[was].classList.remove('on'); dots[was].classList.remove('on')
+        says[now].hidden = false; void says[now].offsetWidth; says[now].classList.add('on'); dots[now].classList.add('on')
+        if (n) n.textContent = `${now + 1}/${N}`
+      }
+      at = best
+      /* Resting on a copy: hop to the same card in the middle set, invisibly. */
+      clearTimeout(settle)
+      settle = window.setTimeout(() => { if (at < N || at >= 2 * N) { const to = N + (at % N); center(to, false); at = to; paint() } }, 180)
+    }
+    track.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(paint) }, { passive: true })
+    const hold = () => { held = Date.now() + 6000 }
+    track.addEventListener('pointerdown', hold); track.addEventListener('touchstart', hold, { passive: true }); track.addEventListener('wheel', hold, { passive: true })
+    addEventListener('resize', () => { center(at, false); paint() })
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting }, { threshold: .3 }).observe(track)
+    if (!reduce) setInterval(() => { if (seen && Date.now() > held && !document.hidden) center(at + 1) }, 3800)
+    requestAnimationFrame(() => { center(N, false); paint() })
+  })
+</script>

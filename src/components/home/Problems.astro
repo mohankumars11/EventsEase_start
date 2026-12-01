@@ -1,0 +1,185 @@
+---
+/**
+ * Problems and solutions, both ways — for the families who host and for
+ * the masters who serve them. Each card shows what the usual way actually
+ * looks like on a phone (a call log, a chat, a padded bill) and, under it,
+ * the thing in the Sambramo app that replaces it.
+ *
+ * The audience switch is two radio inputs and :has() — no script. Where
+ * :has() is missing, both sets simply show, one after the other.
+ */
+import Icon from '../Icon.astro'
+import { HOST_PROBLEMS, PARTNER_PROBLEMS, type Problem } from '../../data/site'
+import { app } from '../../lib/data'
+interface Props { only?: 'host' | 'partner'; heading?: boolean }
+const { only, heading = true } = Astro.props
+const sets: [string, string, Problem[]][] = [['host', 'Hosting a celebration', HOST_PROBLEMS], ['partner', 'Running an event business', PARTNER_PROBLEMS]].filter(([k]) => !only || k === only) as any
+const ladder = app.ladder.slice(2, 6)
+const pct = (s: string) => Number((s.match(/(\d+)%/) ?? [0, 0])[1])
+---
+<section class="section ps" id="problems" aria-labelledby="ps-title">
+  <div class="wrap">
+    {heading && (
+      <div class="head center">
+        <p class="eyebrow">Problems, solved — both ways</p>
+        <h2 id="ps-title" class="h2">Two sides to every celebration.<br /><span class="hl">Both deserve better.</span></h2>
+        <p class="lede">The family hosting it and the people who make it happen have been let down by the same broken way of booking — a hundred calls, prices nobody writes down, advances to strangers. Here is exactly what changes, for each of them.</p>
+      </div>
+    )}
+    {!heading && <h2 id="ps-title" class="sr">Problems and solutions</h2>}
+
+    {sets.length > 1 && (
+      <div class="aud" role="radiogroup" aria-label="Show problems for">
+        <input type="radio" name="aud" id="aud-host" value="host" checked />
+        <label for="aud-host"><Icon name="PartyPopper" size={18} />For hosts</label>
+        <input type="radio" name="aud" id="aud-partner" value="partner" />
+        <label for="aud-partner"><Icon name="Store" size={18} />For partners</label>
+        <span class="aud-pill" aria-hidden="true"></span>
+      </div>
+    )}
+
+    {sets.map(([key, label, list]) => (
+      <div class:list={['panel', `panel-${key}`]} data-panel={key}>
+        {sets.length > 1 && <h3 class="panel-title">{label}</h3>}
+        <p class="swipe" aria-hidden="true">Swipe through all six →</p>
+        <ol class="cards">
+          {list.map((p, i) => (
+            <li class="pcard reveal">
+              <div class="pain">
+                <p class="tag bad"><Icon name="X" size={14} stroke={3} />The usual way</p>
+                <h4 class="ptitle">{p.title}</h4>
+                <div class:list={['art', `pain-${p.pain.kind}`]} aria-hidden="true">
+                  {p.pain.kind === 'calls' && p.pain.lines.map((l, k) => <div class="call"><Icon name={k % 2 ? 'Phone' : 'PhoneMissed'} size={15} /><span>{l}</span><time>{['9:12', '11:40', '2:05', '6:58'][k]}</time></div>)}
+                  {p.pain.kind === 'chat' && p.pain.lines.map((l, k) => <p class:list={['bub', { me: k === 1 && p.id === 'ghost' }]}>{l}</p>)}
+                  {p.pain.kind === 'chat' && <p class="seen">{p.id === 'ghost' ? 'Seen' : 'Delivered'}</p>}
+                  {p.pain.kind === 'bill' && <><p class="bill-h">Estimate</p>{p.pain.lines.map(l => <p class="bill-l"><span>{l}</span><b>?</b></p>)}<p class="bill-t"><span>Total</span><b>to be told</b></p></>}
+                  {p.pain.kind === 'list' && p.pain.lines.map((l, k) => <div class="li"><span class="ph"></span><span class="lines"><i></i><i class="s"></i></span><em>{l}</em></div>)}
+                  {p.pain.kind === 'toast' && p.pain.lines.map((l, k) => <div class:list={['toast', { first: k === 0 }]}><Icon name={k === 0 ? 'Bell' : 'Info'} size={14} /><span>{l}</span></div>)}
+                </div>
+              </div>
+              <div class="fix">
+                <p class="tag good"><Icon name="Check" size={14} stroke={3} />With Sambramo</p>
+                <h4 class="ftitle">{p.answer}</h4>
+                <p class="fdetail">{p.detail}</p>
+                <div class:list={['art', 'fixart', `fix-${p.fix.kind}`]} aria-hidden="true">
+                  {p.fix.kind === 'offers' && p.fix.lines.map(l => <div class="frow"><span class="fi"><Icon name="BadgeCheck" size={14} /></span><b>{l}</b><span class="chip ok">Quote in</span></div>)}
+                  {(p.fix.kind === 'held' || p.fix.kind === 'payout') && <ol class="chain">{p.fix.lines.map((l, k) => <li style={`--k:${k}`}>{l}</li>)}</ol>}
+                  {p.fix.kind === 'bill' && <><p class="bill-l ok"><span>Your price</span><b>exact</b></p><p class="bill-l ok"><span>Booking fee</span><b>₹0</b></p><p class="bill-l ok"><span>Extras</span><b>asked up front</b></p></>}
+                  {p.fix.kind === 'refund' && <><div class="frow big"><span class="fi ok"><Icon name="RotateCcw" size={14} /></span><b>Full refund</b><span class="chip ok">100%</span></div><div class="frow"><span class="fi"><Icon name="Search" size={13} /></span><b>Finding another master</b><span class="dots"><i></i><i></i><i></i></span></div></>}
+                  {p.fix.kind === 'track' && p.fix.lines.map((l, k) => <div class="frow"><span class="fi"><Icon name={k === 0 ? 'Navigation' : 'CheckCircle2'} size={13} /></span><b>{l.split(' · ')[0]}</b><span class:list={['chip', k === 0 ? 'blue' : 'ok']}>{l.split(' · ')[1]}</span></div>)}
+                  {p.fix.kind === 'matched' && <ul class="ticklist">{p.fix.lines.map(l => <li><Icon name="Check" size={14} stroke={3} />{l}</li>)}</ul>}
+                  {p.fix.kind === 'request' && <div class="req"><span class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" /></svg><Icon name="Timer" size={14} /></span><span><b>{p.fix.lines[0]}</b><small>{p.fix.lines[1]}</small></span></div>}
+                  {p.fix.kind === 'brief' && <div class="brief">{p.fix.lines.map((l, k) => <p><em>{['Occasion', 'Area', 'Guests', 'Asked for'][k]}</em>{l}</p>)}<div class="brief-act"><span>Quote</span><span class="acc">Accept</span></div></div>}
+                  {p.fix.kind === 'ladder' && <div class="ladder">{ladder.map((r, k) => <div class="rung" style={`--h:${Math.max(pct(r.refund), 6)}%`}><span class="bar"></span><b>{pct(r.refund) ? `${pct(r.refund)}%` : '0%'}</b><small>{p.fix.lines[k]}</small></div>)}<p class="ladder-k">What comes back to a customer who cancels</p></div>}
+                  {p.fix.kind === 'private' && <ul class="ticklist">{p.fix.lines.map((l, k) => <li><Icon name={k === 0 ? 'EyeOff' : 'Navigation'} size={14} />{l}</li>)}</ul>}
+                  {p.fix.kind === 'rotate' && <div class="rot"><span class="wheel"><i class="you"></i><i></i><i></i><i></i><i></i></span><span><b>{p.fix.lines[0]}</b><small>{p.fix.lines[1]}</small></span></div>}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .aud { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: min(440px, 100%); margin: 0 auto clamp(32px, 4vw, 48px); padding: 5px; border-radius: 18px; background: var(--am-50); box-shadow: inset 0 0 0 1px var(--am-200); }
+  .aud input { position: absolute; opacity: 0; pointer-events: none; }
+  .aud label { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 14px; font-weight: 800; font-size: 15.5px; color: var(--am-ink); cursor: pointer; transition: color .3s; }
+  .aud-pill { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); border-radius: 14px; background: #fff; box-shadow: 0 8px 20px -12px rgba(43, 14, 102, .6), 0 0 0 1px var(--am-200); transition: translate .45s var(--spring); }
+  .aud:has(#aud-partner:checked) .aud-pill { translate: 100% 0; }
+  .aud input:focus-visible + label { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+  .panel-title { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 16px; }
+  .panel + .panel { margin-top: 56px; }
+  @supports selector(:has(*)) {
+    .ps:has(.aud) .panel-title { display: none; }
+    .ps:has(#aud-host:checked) .panel-partner, .ps:has(#aud-partner:checked) .panel-host { display: none; }
+    .ps:has(.aud) .panel + .panel { margin-top: 0; }
+  }
+
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 22px); }
+  .pcard { display: flex; flex-direction: column; border-radius: var(--r-lg); background: #fff; box-shadow: var(--lift); overflow: hidden; }
+  .pain { position: relative; padding: 22px 22px 20px; background: linear-gradient(180deg, #FBF9FC, #F6F3F8); }
+  .pain::after { content: ''; position: absolute; left: 22px; right: 22px; bottom: -1px; height: 2px; background: repeating-linear-gradient(90deg, var(--line-2) 0 8px, transparent 8px 14px); }
+  .fix { padding: 22px; flex: 1; display: flex; flex-direction: column; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .tag.bad { color: #A3364A; } .tag.good { color: var(--ok-ink); }
+  .ptitle { margin-top: 8px; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; color: #4A4259; line-height: 1.25; }
+  .ftitle { margin-top: 8px; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+  .fdetail { margin-top: 8px; font-size: 15px; color: var(--ink-2); line-height: 1.55; }
+  .art { margin-top: 14px; font-size: 13px; }
+  .fixart { margin-top: auto; padding-top: 16px; }
+
+  /* the usual way — muted, a little crooked */
+  .pain .art { rotate: -1.2deg; filter: saturate(.55); }
+  .call { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px #ECE7F0; color: #6E6680; font-weight: 600; }
+  .call + .call { margin-top: 5px; }
+  .call :global(svg) { color: #D0485C; flex: none; }
+  .call span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .call time { font-size: 11px; color: #A9A2B8; }
+  .bub { max-width: 88%; width: fit-content; padding: 8px 11px; border-radius: 14px 14px 14px 4px; background: #fff; color: #5D566C; font-weight: 600; box-shadow: 0 0 0 1px #ECE7F0; }
+  .bub + .bub { margin-top: 5px; }
+  .bub.me { margin-left: auto; border-radius: 14px 14px 4px 14px; background: #EFEAF4; }
+  .seen { margin-top: 5px; font-size: 11px; color: #A9A2B8; font-weight: 700; text-align: right; }
+  .bill-h { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #A9A2B8; }
+  .bill-l { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #E2DCE8; color: #6E6680; font-weight: 600; }
+  .bill-l b { color: #D0485C; }
+  .bill-t { display: flex; justify-content: space-between; padding-top: 8px; font-weight: 800; color: #5D566C; }
+  .bill-t b { color: #D0485C; font-style: italic; }
+  .li { display: flex; align-items: center; gap: 9px; padding: 7px 9px; background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px #ECE7F0; }
+  .li + .li { margin-top: 5px; }
+  .li .ph { width: 26px; height: 26px; border-radius: 8px; background: #E9E4EE; flex: none; }
+  .li .lines { flex: 1; display: grid; gap: 4px; } .li .lines i { height: 6px; border-radius: 3px; background: #E9E4EE; } .li .lines i.s { width: 60%; }
+  .li em { font-style: normal; font-size: 10.5px; font-weight: 800; color: #A9A2B8; letter-spacing: .04em; text-transform: uppercase; }
+  .toast { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px #ECE7F0; color: #6E6680; font-weight: 600; }
+  .toast + .toast { margin-top: 5px; }
+  .toast.first { font-weight: 800; color: #5D566C; }
+  .toast :global(svg) { flex: none; margin-top: 2px; color: #B5ADC4; }
+
+  /* with Sambramo — crisp, the app's own pieces */
+  .frow { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+  .frow + .frow { margin-top: 6px; }
+  .frow b { flex: 1; font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .fi { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; background: var(--am-50); color: var(--am); flex: none; }
+  .fi.ok { background: var(--ok-tint); color: var(--ok-ink); }
+  .chip { padding: 3px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .chip.ok { background: var(--ok-tint); color: var(--ok-ink); } .chip.blue { background: var(--blue-tint); color: var(--blue); }
+  .bill-l.ok { color: var(--ink-2); border-bottom-color: var(--line); } .bill-l.ok b { color: var(--ok-ink); }
+  .chain { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .chain li { position: relative; padding: 10px 6px; border-radius: 12px; text-align: center; font-size: 12px; font-weight: 800; line-height: 1.25; background: var(--ok-tint); color: var(--ok-ink); animation: chain 4s infinite both; animation-delay: calc(var(--k) * .6s); }
+  @keyframes chain { 0% { background: #F4F2F7; color: var(--ink-3); } 12%, 70% { background: var(--ok); color: #fff; } 100% { background: var(--ok-tint); color: var(--ok-ink); } }
+  .dots { display: inline-flex; gap: 3px; } .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--brand-2); animation: dot 1.2s infinite; } .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes dot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  .ticklist { display: grid; gap: 6px; }
+  .ticklist li { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; background: var(--ok-tint); color: var(--ok-ink); font-size: 13.5px; font-weight: 800; }
+  .req, .rot { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--am-50); box-shadow: inset 0 0 0 1px var(--am-200); }
+  .req b, .rot b { display: block; font-size: 14px; font-weight: 800; color: var(--am-ink); } .req small, .rot small { font-size: 12.5px; font-weight: 700; color: var(--brand); }
+  .ring { position: relative; width: 40px; height: 40px; display: grid; place-items: center; color: var(--am); flex: none; }
+  .ring svg { position: absolute; inset: 0; rotate: -90deg; } .ring circle { fill: none; stroke: var(--am); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 94.2; animation: count 6s linear infinite; }
+  @keyframes count { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 94.2; } }
+  .brief { padding: 12px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1.5px var(--am-200); display: grid; gap: 4px; }
+  .brief p { display: flex; gap: 10px; font-size: 13.5px; font-weight: 800; } .brief em { font-style: normal; width: 72px; flex: none; font-weight: 700; color: var(--ink-3); font-size: 12.5px; }
+  .brief-act { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .brief-act span { height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: var(--am-100); color: var(--am-ink); } .brief-act .acc { background: var(--am); color: #fff; }
+  .ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-items: end; height: 132px; padding-top: 4px; }
+  .rung { display: grid; justify-items: center; gap: 4px; height: 100%; grid-template-rows: 1fr auto auto; }
+  .rung .bar { align-self: end; width: 100%; height: var(--h); border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, var(--am-300), var(--am-100)); }
+  .rung b { font-size: 13px; font-weight: 800; } .rung small { font-size: 11px; font-weight: 700; color: var(--ink-3); text-align: center; line-height: 1.2; }
+  .ladder-k { grid-column: 1 / -1; font-size: 11.5px; font-weight: 700; color: var(--ink-3); text-align: center; }
+  .wheel { position: relative; width: 44px; height: 44px; flex: none; animation: spin 8s linear infinite; }
+  .wheel i { position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--am-300); }
+  .wheel i:nth-child(1) { transform: rotate(0deg) translateY(-17px); } .wheel i:nth-child(2) { transform: rotate(72deg) translateY(-17px); } .wheel i:nth-child(3) { transform: rotate(144deg) translateY(-17px); } .wheel i:nth-child(4) { transform: rotate(216deg) translateY(-17px); } .wheel i:nth-child(5) { transform: rotate(288deg) translateY(-17px); }
+  .wheel i.you { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-tint); }
+
+  @media (max-width: 1020px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .swipe { display: none; }
+  /* On a phone, six tall cards become one swipe row: the page stays short
+     and each problem still gets the whole screen width it needs. */
+  @media (max-width: 660px) {
+    .swipe { display: block; margin: -12px 0 12px; font-size: 13px; font-weight: 800; color: var(--ink-3); text-align: right; }
+    .cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-inline: -16px; padding: 4px 16px 20px; scrollbar-width: none; }
+    .cards::-webkit-scrollbar { display: none; }
+    .cards > li { flex: 0 0 86%; scroll-snap-align: center; }
+  }
+</style>

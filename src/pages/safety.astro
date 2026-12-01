@@ -1,0 +1,69 @@
+---
+/** Trust, built in: money held, people verified, places private, records kept. */
+import Base from '../layouts/Base.astro'
+import PageHero from '../components/PageHero.astro'
+import Icon from '../components/Icon.astro'
+import Escrow from '../components/home/Escrow.astro'
+import PaySecure from '../components/PaySecure.astro'
+import DownloadBand from '../components/DownloadBand.astro'
+import { app } from '../lib/data'
+const supply = app.policies.supply
+const privacy = app.policies.privacy
+const PILLARS = [
+  { icon: 'BadgeCheck', t: 'Verified before they go live', d: 'Every master verifies their identity and bank account inside the partner app, and a person reads their listing before it goes live. Masters sign an agreement that everything they list is work they have really done.' },
+  { icon: 'EyeOff', t: 'Places stay private', d: 'A master’s home or shop is never shown to a customer — not exact, not rounded, not on a map. On the event day, after you have paid, you see each master only on their trip to you.' },
+  { icon: 'MessageCircle', t: 'Keep it in the app', d: 'Every decision on a refund is made on the booking record: the request, the acceptance, the brief, payments, check-in and messages. Arrangements made outside the app cannot be protected.' },
+  { icon: 'Lock', t: 'Payments by Razorpay', d: 'You pay Sambramo through Razorpay — UPI, cards, net banking, wallets. Sambramo never stores your card details, and the money is held until your event is done.' },
+]
+---
+<Base title="Safety & payments" description="How Sambramo protects every booking: you pay Sambramo only after a master accepts, the money is held until your event, masters are verified, their locations stay private, and refunds follow a published ladder.">
+  <PageHero eyebrow="Safety & payments" title="Trust, built into" mark="every step." art="svc-security_services"
+    lede="A celebration is too important to leave to a phone number and an advance. Here is how Sambramo protects the family hosting it — and the master delivering it." />
+
+  <section class="section-tight" aria-labelledby="pil-title">
+    <div class="wrap">
+      <h2 id="pil-title" class="sr">How every booking is protected</h2>
+      <ul class="pil">
+        {PILLARS.map(p => <li class="card reveal"><span class="disc"><Icon name={p.icon} /></span><h3 class="h4">{p.t}</h3><p>{p.d}</p></li>)}
+      </ul>
+      <div class="pay"><PaySecure /></div>
+    </div>
+  </section>
+
+  <Escrow />
+
+  <section class="section-tight" aria-labelledby="sup-title">
+    <div class="wrap two">
+      <article class="card box">
+        <p class="eyebrow">{supply.title}</p>
+        <h2 id="sup-title" class="h3">Cocktail parties are welcome. Alcohol is not supplied.</h2>
+        <ul class="ticks">{supply.summary.map(s => <li><Icon name="Check" size={16} stroke={3} />{s}</li>)}</ul>
+        <a class="btn btn-ghost" href="/legal/supply">Read the supply rules<Icon name="ArrowRight" size={18} /></a>
+      </article>
+      <article class="card box">
+        <p class="eyebrow">{privacy.title}</p>
+        <h2 class="h3">What a booking needs, and nothing more.</h2>
+        <ul class="ticks">{privacy.summary.map(s => <li><Icon name="Check" size={16} stroke={3} />{s}</li>)}</ul>
+        <a class="btn btn-ghost" href="/legal/privacy">Read the privacy policy<Icon name="ArrowRight" size={18} /></a>
+      </article>
+    </div>
+  </section>
+  <DownloadBand />
+</Base>
+<style>
+  .pay { margin-top: 24px; }
+  .pil { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .pil li { padding: 24px; }
+  .pil .disc { background: var(--ok-tint); color: var(--ok-ink); }
+  .pil li:nth-child(2) .disc { background: var(--am-50); color: var(--am); }
+  .pil li:nth-child(3) .disc { background: var(--rose-tint); color: var(--rose); }
+  .pil .h4 { margin-top: 16px; font-size: 19px; } .pil p { margin-top: 6px; color: var(--ink-2); font-size: 15px; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .box { padding: clamp(22px, 3vw, 32px); display: grid; gap: 14px; align-content: start; }
+  .ticks { display: grid; gap: 10px; }
+  .ticks li { display: flex; gap: 10px; align-items: flex-start; font-size: 15.5px; color: var(--ink-2); font-weight: 600; }
+  .ticks :global(svg) { flex: none; margin-top: 3px; padding: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--ok-2); color: #fff; }
+  .box .btn-ghost { justify-self: start; padding-left: 0; }
+  @media (max-width: 1020px) { .pil { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .pil, .two { grid-template-columns: minmax(0, 1fr); } }
+</style>

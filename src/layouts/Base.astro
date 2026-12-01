@@ -1,0 +1,81 @@
+---
+import '../styles/global.css'
+import '../styles/tw.css'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import AppChooser from '../components/AppChooser.astro'
+import { SITE, STORE, CONTACT } from '../data/site'
+
+interface Props {
+  title: string
+  description?: string
+  tone?: 'splash' | 'light'
+  kannada?: boolean
+  noindex?: boolean
+  jsonld?: Record<string, unknown>[]
+}
+const { title, description = SITE.description, tone = 'splash', kannada = false, noindex = false, jsonld = [] } = Astro.props
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', SITE.url).href
+/* The mark in the tab and in every share card: SAMBRAMO, always in capitals. */
+const MARK = 'SAMBRAMO'
+const fullTitle = title === SITE.name ? `${MARK} — ${SITE.tagline}` : `${title.replace(/Sambramo/g, MARK)} · ${MARK}`
+const og = new URL('/og.png', SITE.url).href
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE.name,
+  url: SITE.url,
+  email: CONTACT.help,
+  areaServed: { '@type': 'City', name: 'Bengaluru' },
+  sameAs: [STORE.customer.play, STORE.partner.play],
+}
+const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url }
+/* Kannada glyphs for the one word the site sets in Kannada, subset to just those letters. */
+const kn = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@700;800&display=swap&text=' + encodeURIComponent('ಸಂಭ್ರಮ')
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#5B21A8" />
+    <!-- No logo, anywhere — not even in the browser tab (Mohan, 30 Nov). An
+         empty icon also stops the browser asking for /favicon.ico. -->
+    <link rel="icon" href="data:," />
+    <link rel="preload" href="/fonts/Manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    {kannada && <link rel="preconnect" href="https://fonts.googleapis.com" />}
+    {kannada && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />}
+    {kannada && <link rel="stylesheet" href={kn} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={MARK} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+    <meta name="google-play-app" content={`app-id=${STORE.customer.id}`} />
+
+    {[org, site, ...jsonld].map(j => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+  </head>
+  <body data-page={Astro.url.pathname}>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header tone={tone} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <AppChooser />
+  </body>
+</html>

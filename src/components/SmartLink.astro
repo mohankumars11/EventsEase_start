@@ -1,0 +1,54 @@
+---
+/**
+ * The page behind /app and /partner-app — the link every QR code and share
+ * uses. On a phone it opens the right store straight away; anywhere else
+ * (or on an iPhone before the iOS app exists) it shows both badges and a
+ * QR code, so nobody lands on a dead end.
+ */
+import Base from '../layouts/Base.astro'
+import StoreButton from './StoreButton.astro'
+import Qr from './Qr.astro'
+import Icon from './Icon.astro'
+import { STORE, SITE } from '../data/site'
+interface Props { who: 'customer' | 'partner' }
+const { who } = Astro.props
+const s = STORE[who]
+const other = who === 'customer' ? 'partner' : 'customer'
+const stores = { customer: { play: STORE.customer.play, ios: STORE.customer.ios, apk: STORE.customer.apk }, partner: { play: STORE.partner.play, ios: STORE.partner.ios, apk: STORE.partner.apk } }
+const title = who === 'customer' ? 'Book with SAMBRAMO' : 'Join SAMBRAMO as a master'
+---
+<Base title={title} description={`${title} — ${s.for}. Opens Google Play on Android; the iPhone app is coming soon.`}>
+  <section class="top-band sl">
+    <span class="rings sl-rings" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div class="wrap-narrow sl-in">
+      <img src={who === 'customer' ? '/art/occ-first-birthday.webp' : '/art/svc-catering_food.webp'} alt="" width="120" height="120" />
+      <p class="eyebrow plain">{who === 'customer' ? 'For hosts' : 'For masters and vendors'}</p>
+      <h1 class="h2">{who === 'customer' ? <>Book with <span class="tm">SAMBRAMO</span></> : <>Join <span class="tm">SAMBRAMO</span> as a master</>}</h1>
+      <p class="lede" data-status>{who === 'customer' ? 'Bookings happen in the app — free to request, pay only after a master accepts.' : 'Requests, jobs and earnings happen in the Partner app — no joining fee.'} Opening the download for your phone…</p>
+      <div class="sl-card">
+        <StoreButton who={who} center />
+        <div class="sl-qr"><Qr url={new URL(s.smart, SITE.url).href} label="Or scan with your phone camera" size={136} /></div>
+      </div>
+      <a class="sl-other" href={STORE[other].smart}><Icon name="ArrowRight" size={16} />{who === 'customer' ? 'I’m a master or a vendor — get the Partner app' : 'I’m planning a celebration — get the SAMBRAMO app'}</a>
+    </div>
+  </section>
+  <script type="application/json" id="sl-data" set:html={JSON.stringify({ who, stores })} />
+</Base>
+<style>
+  .sl { padding: calc(68px + clamp(48px, 7vw, 96px)) 0 clamp(56px, 7vw, 96px); text-align: center; }
+  .sl-rings { left: 50%; top: 40%; width: min(900px, 160vw); aspect-ratio: 1; translate: -50% -50%; --rc: rgba(196, 167, 255, .45); }
+  .sl-in { position: relative; display: grid; justify-items: center; gap: 14px; }
+  .sl-in img { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 0 6px rgba(196, 167, 255, .4); }
+  .sl-in .h2 { color: #fff; }
+  .sl-card { display: grid; justify-items: center; gap: 20px; margin-top: 10px; padding: 26px; border-radius: 26px; background: #fff; color: var(--ink); box-shadow: 0 30px 60px -36px rgba(10, 2, 30, .8); }
+  .sl-other { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 800; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+  @media (pointer: coarse) { .sl-qr { display: none; } }
+</style>
+<script>
+  import { platform, storeFor } from '../lib/route'
+  const d = JSON.parse(document.getElementById('sl-data')!.textContent!)
+  const url = storeFor(d.who, d.stores)
+  const status = document.querySelector<HTMLElement>('[data-status]')
+  if (url) window.location.replace(url)
+  else if (status) status.textContent = platform() === 'ios' ? 'The iPhone app is coming soon — on Android it is on Google Play.' : 'Scan the code with your phone camera — it opens the download straight away.'
+</script>

@@ -1,0 +1,5 @@
+/* Tailwind for the app's own UI (components/app), scoped under .app-ui —
+   see tailwind.config.mjs. `base` emits only Tailwind's --tw-* defaults
+   (preflight is off), which transforms, rings and shadows need. */
+@tailwind base;
+@tailwind utilities;

@@ -1,0 +1,19 @@
+---
+/**
+ * "Try it" — the app's real Home in a phone the visitor can use, in the
+ * site's one phone format (PhoneBand, the hero's). The app stays inside the
+ * phone (Mohan, 1 Dec); the band around it is the site.
+ */
+import PhoneBand from '../PhoneBand.astro'
+import AppLive from '../app/AppLive.astro'
+import { COUNTS } from '../../data/site'
+---
+<PhoneBand id="explore"
+  statement={['Tap it. Swipe it.', 'Then book it.']}
+  hl="Celebrate Something" tail="Or Book One Master"
+  hooks={[`${COUNTS.occasions} occasions, one tap away.`, `${COUNTS.services} kinds of masters, near you.`, 'Two cards at a time — like the app.']}
+  sub={`That phone is the app’s real Home. Tap a door, tap a mark, swipe the cards two at a time — ${COUNTS.occasions} occasions, ${COUNTS.services} kinds of masters. <b>Then book it for real.</b>`}
+  ticks={[['LayoutGrid', 'Two doors'], ['ScanSearch', 'Tap a 3D mark'], ['ArrowRight', 'Swipe the cards']]}
+  hint="This is the app — tap, swipe and scroll inside it">
+  <AppLive />
+</PhoneBand>

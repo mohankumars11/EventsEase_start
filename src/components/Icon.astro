@@ -1,0 +1,16 @@
+---
+/**
+ * One of the app's own lucide icons, rendered to SVG by the sync script
+ * (src/data/app.json → icons). Same set, same stroke as the app.
+ */
+import app from '../data/app.json'
+interface Props { name: string; size?: number; stroke?: number; class?: string; label?: string }
+const { name, size = 24, stroke, class: cls = '', label } = Astro.props
+const raw: string = (app.icons as Record<string, string>)[name] ?? ''
+if (!raw) throw new Error(`Icon "${name}" is not in app.json — add it to the sync script's list`)
+let svg = raw.replace('width="24" height="24"', `width="${size}" height="${size}"`)
+if (stroke) svg = svg.replace(/stroke-width="[\d.]+"/, `stroke-width="${stroke}"`)
+if (cls) svg = svg.replace('<svg ', `<svg class="${cls}" `)
+if (label) svg = svg.replace('aria-hidden="true"', `role="img" aria-label="${label}"`)
+---
+<Fragment set:html={svg} />

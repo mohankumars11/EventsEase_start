@@ -1,0 +1,67 @@
+---
+/**
+ * The app's card — customer ui/art.jsx `Card`, class for class (Tailwind,
+ * scoped under .app-ui). One size and one anatomy for categories,
+ * occasions and services, as in the app:
+ *
+ *   ┌───────────────┐  the 3D art on a soft warm ground in its own tone,
+ *   │   3D art  BOOK│  multiplied onto it; an outlined action riding it
+ *   ├───────────────┤
+ *   │ Title, 2 lines│  always two lines' room, so a row lines up
+ *   │ ● live line   │  a category's occasions pop in turn
+ *   │ foot ›        │
+ *   └───────────────┘
+ *
+ * No price: the site quotes none (the app's "Starts at" is left out).
+ * Must sit inside an `.app-ui` element.
+ */
+import Rot from './Rot.astro'
+import type { CardArt } from '../../lib/data'
+interface Props {
+  href: string
+  art: CardArt | null
+  tone?: string
+  title: string
+  action?: string | null
+  foot?: string | null
+  live?: string[]
+  line?: string
+  delay?: number
+  attrs?: Record<string, string>
+}
+const { href, art, tone = '#FBE9F0', title, action = 'BOOK', foot = null, live, line, delay = 0, attrs = {} } = Astro.props
+/* groundOf(tone) in ui/art.jsx */
+/* No href: a picture of a card (inside the phone), not a link. */
+const Tag = href ? 'a' : 'span'
+const ground = `radial-gradient(130% 100% at 50% 25%, #FFFFFF 0%, ${tone} 45%, color-mix(in srgb, ${tone} 55%, #F2B9A6 45%) 100%)`
+---
+<Tag href={href || undefined} class="cx-press cx-card2 relative flex h-full flex-col overflow-hidden" {...attrs}>
+  <div class="relative aspect-[1/0.9]" style={`background:${ground}`}>
+    {art && (art.kind === 'art'
+      ? <img src={art.src} alt="" loading="lazy" decoding="async" width="240" height="240" class="absolute inset-0 h-full w-full object-cover object-[50%_18%] mix-blend-multiply" />
+      : <span class="absolute inset-[14%]"><img src={art.src} alt="" loading="lazy" decoding="async" width="160" height="160" class="h-full w-full object-contain drop-shadow-[0_8px_10px_rgba(120,60,40,.2)]" /></span>)}
+    {action && <span class="absolute bottom-1.5 right-1.5 rounded-[7px] border-[1.5px] border-solid border-[#0C831F] bg-white px-2 py-[3px] text-[10px] font-black tracking-[0.06em] text-[#0C831F] shadow-[0_4px_10px_-6px_rgba(12,131,31,.7)]">{action}</span>}
+  </div>
+  <div class="relative flex flex-1 flex-col bg-white px-2.5 pb-2.5 pt-2">
+    <p class="min-h-[2.36em] text-[12.5px] leading-[1.18]"><span class="line-clamp-2 font-extrabold tracking-[-0.02em] text-[#1C1033]">{title}</span></p>
+    {(live || line) && (
+      <div class="mt-1 min-h-[1.25em] text-[10.5px] font-bold leading-[1.25] text-[#8C86A0]">
+        {live
+          ? <span class="flex items-start gap-1"><span class="mt-[4px] h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-[#0F9D58]"></span><Rot items={live} delay={delay} class="text-[#0B7A45]" /></span>
+          : <span class="line-clamp-1">{line}</span>}
+      </div>
+    )}
+    {foot && <p class="mt-auto pt-1.5 text-[11px] font-extrabold leading-tight text-[#6A2BD9]">{foot}</p>}
+  </div>
+</Tag>
+
+<style is:global>
+  /* cx.css .cx-card2 / .cx-press — the card's hairline, warm shadow and press. */
+  .app-ui .cx-card2 { background: #fff; box-shadow: 0 0 0 1px rgba(150, 90, 60, .07), 0 12px 24px -16px rgba(150, 80, 50, .45); transition: translate .45s var(--spring), box-shadow .3s; }
+  .app-ui .cx-card2 img { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .app-ui .cx-card2:hover { translate: 0 -3px; box-shadow: 0 0 0 1.5px var(--am-300), 0 18px 30px -18px rgba(91, 33, 168, .5); }
+  .app-ui .cx-card2:hover img, .app-ui .cx-card2:active img { transform: scale(1.05); }
+  .app-ui .cx-press { transition: scale .25s var(--spring), translate .45s var(--spring), box-shadow .3s; }
+  .app-ui .cx-press:active { scale: .97; }
+  .app-ui .cx-card2:focus-visible { outline: 3px solid var(--am); outline-offset: 2px; }
+</style>

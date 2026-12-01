@@ -1,0 +1,134 @@
+---
+/**
+ * The app's Home screen, inside the website's phone (components/AppPhone)
+ * — customer screens/Home.jsx, class for class, drawn at the app's own
+ * 390 px width and scaled to the phone, so every size is the app's.
+ *
+ * The head is the app's coral sunrise (19 Nov): SKY #EC4B55 → #E5434F, a
+ * gold sun behind the top-right corner, its halo, the light streak and
+ * the faint rays, the red deepening into the pinned block. Those colours
+ * live in the .app-home rules below and nowhere else on the site — the
+ * site itself is the splash purple; this is the app, shown as it is.
+ *
+ * Then, as on a phone: the door bar (Celebrations chosen), search, the
+ * icon row of 3D marks, the live card, an offer card, the weekend rail
+ * and the tab bar. Nothing here is a link: the phone is a picture.
+ */
+import Icon from '../Icon.astro'
+import AppHead from './AppHead.astro'
+import Rot from './Rot.astro'
+import AppCard from './AppCard.astro'
+import { CATEGORIES, GLYPH, HOME, OCCASIONS, SERVICE, chipOf, hasArt, artSrc, hdSrc } from '../../lib/data'
+
+const chips = CATEGORIES.slice(0, 5)
+const hints = ['Housewarming', SERVICE.photography.label, 'Haldi Ceremony', SERVICE.catering_food.label, 'Naming Ceremony', SERVICE.priest_rituals.label]
+const WEEKEND = ['friends-get-together', 'cocktail-party', 'private-dinner-party', 'family-reunion', 'bachelorette-party']
+const weekend = WEEKEND.map(id => OCCASIONS.find(o => o.id === id)).filter(o => o && hasArt(`occ-${o.id}`)).slice(0, 3) as typeof OCCASIONS
+/* The offer card the slider shows: the app's own (ui/homeDeck.jsx OFFERS) —
+   this one quotes no rupee figure, which the site never does. */
+const offer = { id: 'haldi-ceremony', tag: '₹0 TO REQUEST', title: 'Haldi Ceremony', line: 'Masters quote first — you pay after one accepts' }
+---
+<div class="app-ui app-home" aria-hidden="true">
+  <div class="relative h-full overflow-hidden bg-white">
+
+    <!-- The head: location and the promise, on the sunrise -->
+    <AppHead />
+
+    <!-- Pinned while scrolling: the doors, search and the icon row -->
+    <div class="sun-pin relative isolate pb-1.5 shadow-[0_10px_24px_-20px_rgba(90,8,24,.35)]">
+      <span class="sun-rays-pin pointer-events-none absolute inset-0 -z-10 overflow-hidden"></span>
+      <div class="relative mx-3 grid h-[37px] grid-cols-2 rounded-[13px] bg-white/[.08] p-[2px] shadow-[0_0_0_1px_rgba(255,255,255,.5)]">
+        <span class="absolute bottom-[2px] left-[2px] top-[2px] w-[calc(50%-2px)] rounded-[11px] bg-white shadow-[0_4px_12px_-8px_rgba(0,0,0,.5)]"></span>
+        <span class="door-on relative z-10 grid place-items-center rounded-[11px] text-[14px] font-extrabold tracking-[-0.02em]">Celebrations</span>
+        <span class="relative z-10 grid place-items-center rounded-[11px] text-[14px] font-extrabold tracking-[-0.02em] text-white">Book a Service</span>
+      </div>
+      <div class="mx-3 mt-2">
+        <div class="flex h-[40px] items-center gap-2.5 rounded-[13px] bg-white pl-3 pr-1 shadow-[0_6px_16px_-12px_rgba(0,0,0,.45)]">
+          <span class="flex min-w-0 flex-1 items-center gap-2 text-left">
+            <Icon name="Search" size={17} stroke={2.4} class="shrink-0 text-[#1C1033]" />
+            <span class="flex min-w-0 flex-1 items-center gap-1 text-[13.5px] font-medium text-[#6B6880]">Search<Rot items={hints.map(h => `“${h}”`)} every={1900} class="hint font-extrabold" /></span>
+          </span>
+          <span class="h-5 w-px shrink-0 bg-[#E7E2EE]"></span>
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#1C1033]"><Icon name="Mic" size={17} /></span>
+        </div>
+      </div>
+      <div class="flex gap-0.5 overflow-hidden px-2 pt-2">
+        <span class="flex min-w-[68px] shrink-0 flex-col items-center px-1">
+          <span class="relative grid h-12 w-12 place-items-center rounded-full bg-white/[.14] shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.35)]"><Icon name="LayoutGrid" size={23} stroke={2.2} class="fill-white text-white" /></span>
+          <span class="mt-1 whitespace-nowrap text-center text-[11.5px] font-extrabold leading-tight tracking-[-0.01em] text-white">All</span>
+          <span class="mt-1 h-[3px] w-7 rounded-full bg-[#FFC21A]"></span>
+        </span>
+        {chips.map(c => (
+          <span class="chip3d flex min-w-[68px] shrink-0 flex-col items-center px-1" data-tap={c.id === 'life' ? '1' : undefined}>
+            <span class="relative grid h-12 w-12 place-items-center rounded-full bg-white/[.16]"><span class="glyph" set:html={GLYPH[c.id]} /></span>
+            <span class="mt-1 whitespace-nowrap text-center text-[11.5px] font-bold leading-tight tracking-[-0.01em] text-white">{chipOf(c)}</span>
+            <span class="mt-1 h-[3px] w-7 rounded-full bg-transparent"></span>
+          </span>
+        ))}
+      </div>
+    </div>
+
+    <!-- The live card -->
+    <span class="mx-3 mt-3 flex items-center gap-2.5 rounded-[16px] bg-white px-2.5 py-2.5 shadow-[0_0_0_1px_#EEE8F8,0_10px_24px_-18px_rgba(28,16,51,.45)]">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-[#F1EAFF] text-[#6D28D9]"><Icon name="ShieldCheck" size={21} stroke={2.2} /></span>
+      <span class="min-w-0 flex-1">
+        <span class="flex items-center gap-1.5">
+          <span class="min-w-0 flex-1 truncate text-[13.5px] font-black leading-tight tracking-[-0.03em] text-[#1C1033]">Celebrations, booked live</span>
+          <span class="flex shrink-0 items-center gap-1 rounded-full bg-[#E6F7EC] px-2 py-[2px] text-[10.5px] font-black tracking-[0.04em] text-[#1B7F4A]"><span class="relative grid h-1.5 w-1.5 place-items-center"><span class="absolute h-1.5 w-1.5 animate-ping rounded-full bg-[#22C55E]"></span><span class="h-1.5 w-1.5 rounded-full bg-[#22C55E]"></span></span>LIVE</span>
+        </span>
+        <span class="mt-0.5 flex items-center gap-1.5">
+          <span class="min-w-0 flex-1 truncate text-[12px] font-semibold text-[#6B6880]">₹0 to request · Pay only after accept</span>
+          <Icon name="ChevronRight" size={16} class="shrink-0 text-[#8E869E]" />
+        </span>
+      </span>
+    </span>
+
+    <!-- The offer slider (its first card showing) -->
+    <div class="mt-3 flex gap-4 overflow-hidden px-4 pb-1">
+      <span class="offer relative block w-[358px] shrink-0 overflow-hidden rounded-[18px]">
+        <span class="relative flex min-h-[182px]">
+          <span class="relative z-10 flex w-[52%] flex-col p-4">
+            <span class="offer-tag w-fit rounded-full px-2.5 py-[3px] text-[11.5px] font-black tracking-[0.02em]">{offer.tag}</span>
+            <span class="mt-2 block text-[20px] font-black leading-[1.08] tracking-[-0.03em] text-[#1C1033]">{offer.title}</span>
+            <span class="mb-2.5 mt-1 line-clamp-2 block text-[12px] font-semibold leading-snug text-[#5A5470]">{offer.line}</span>
+            <span class="offer-book mt-auto flex h-9 w-fit shrink-0 items-center gap-1.5 rounded-[10px] px-3.5 text-[13px] font-extrabold text-white">Book now<Icon name="ArrowRight" size={15} stroke={2.8} /></span>
+          </span>
+          <img src={hdSrc(`occ-${offer.id}`)} alt="" width="180" height="182" loading="lazy" class="absolute bottom-0 right-0 h-full w-[50%] object-cover object-[50%_20%] mix-blend-multiply" />
+        </span>
+      </span>
+    </div>
+    <div class="mt-2 flex justify-center gap-1.5">
+      {[0, 1, 2, 3, 4, 5, 6].map(k => <span class:list={['h-1.5 rounded-full', k === 2 ? 'w-5 bg-[#5B21B6]' : 'w-1.5 bg-[#DDD3F0]']}></span>)}
+    </div>
+
+    <!-- This weekend -->
+    <div class="pt-4">
+      <div class="flex items-end justify-between gap-3 px-4 pb-2.5">
+        <span class="min-w-0">
+          <span class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0C831F]"><span class="h-2 w-2 animate-pulse rounded-full bg-[#16A34A]"></span>This weekend</span>
+          <span class="mt-1 block text-[20px] font-black leading-tight tracking-[-0.035em] text-[#1C1033]">Weekend plans?<br />What are you celebrating?</span>
+        </span>
+      </div>
+      <div class="flex gap-2.5 overflow-hidden px-3">
+        {weekend.map(o => (
+          <span class="w-[38%] max-w-[172px] shrink-0">
+            <AppCard href="" art={{ src: artSrc(`occ-${o.id}`), kind: 'art' }} tone={o.tone} title={o.name} line="Book it for this weekend" />
+          </span>
+        ))}
+      </div>
+    </div>
+
+    <!-- The tab bar -->
+    <span class="absolute inset-x-0 bottom-0 z-20 grid grid-cols-5 items-center border-0 border-t border-solid border-[#EEEAF4] bg-white px-1 pb-[22px] pt-1.5">
+      {[['House', 'Home', true], ['CalendarDays', 'My Bookings', false], null, ['LayoutGrid', 'Services', false], ['UserRound', 'Account', false]].map(t => t ? (
+        <span class="relative flex flex-col items-center gap-0.5">
+          <span class:list={['grid h-7 w-12 place-items-center', t[2] ? 'text-[#5B21B6]' : 'text-[#6B6880]']}><Icon name={t[0] as string} size={23} stroke={t[2] ? 2.4 : 1.9} class={t[2] ? 'fill-current' : ''} /></span>
+          <span class:list={['whitespace-nowrap text-[11px] font-extrabold tracking-[-0.01em]', t[2] ? 'text-[#5B21B6]' : 'text-[#6B6880]']}>{t[1]}</span>
+          <span class:list={['mt-0.5 h-[3px] w-7 rounded-full', t[2] ? 'bg-[#5B21B6]' : 'bg-transparent']}></span>
+        </span>
+      ) : (
+        <span class="relative flex justify-center"><span class="grid h-[52px] w-[52px] place-items-center rounded-full bg-[#5B16D6] text-white shadow-[0_8px_18px_-8px_rgba(91,22,214,.8)]"><Icon name="ScanSearch" size={25} stroke={2.2} /></span></span>
+      ))}
+    </span>
+  </div>
+</div>

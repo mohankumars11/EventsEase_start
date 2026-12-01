@@ -1,0 +1,111 @@
+---
+import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/PageHero.astro'
+import Icon from '../../components/Icon.astro'
+import DownloadBand from '../../components/DownloadBand.astro'
+import { CATEGORIES, artSrc, categoryArt } from '../../lib/data'
+import { COUNTS } from '../../data/site'
+---
+<Base title="All celebrations" description={`${COUNTS.occasions} occasions in ${COUNTS.categories} categories — weddings, poojas, birthdays, school and college events, corporate days and more. Each one already knows what it needs in the Sambramo app.`}>
+  <PageHero eyebrow="Celebrations" title={`${COUNTS.occasions} occasions.`} mark="Each one already understood." art="hero-family"
+    lede="Pick what you are celebrating and the app already knows what it usually takes — a housewarming wants a priest, a caterer and décor; an annual day wants a stage, sound and an anchor. You change anything; you never start from a blank page.">
+    <label class="find">
+      <Icon name="Search" size={20} />
+      <span class="sr">Find an occasion</span>
+      <input type="search" placeholder="Find an occasion — try “seemantha” or “hackathon”" data-find autocomplete="off" />
+    </label>
+    <p class="find-n small muted" data-find-n aria-live="polite"></p>
+  </PageHero>
+
+
+  <div class="wrap cats">
+    <nav class="jump" data-jump aria-label="Categories">
+      {CATEGORIES.map(c => <a href={`#${c.id}`}>{c.short}</a>)}
+    </nav>
+    {CATEGORIES.map(c => (
+      <section class="cat" id={c.id} data-cat aria-labelledby={`h-${c.id}`}>
+        <a class="cat-h" href={`/celebrations/${c.id}`}>
+          <img src={artSrc(categoryArt(c.id))} alt="" width="120" height="120" loading="lazy" style={`--tone:${c.tone}`} />
+          <span>
+            <h2 id={`h-${c.id}`} class="h3">{c.short}</h2>
+            <small>{c.line} · <b class="num">{c.occasions.length}</b> occasions</small>
+          </span>
+          <Icon name="ArrowRight" size={22} class="cat-go" />
+        </a>
+        <ul class="occ">
+          {c.occasions.map(o => <li data-name={o.name.toLowerCase()}><a href={`/celebrations/${c.id}#${o.id}`} style={`--tone:${c.tone}`}>{o.name}</a></li>)}
+        </ul>
+      </section>
+    ))}
+    <p class="none" data-none hidden>No occasion by that name yet — in the app you can always type your own.</p>
+  </div>
+  <DownloadBand title="Start your celebration in the Sambramo app." />
+</Base>
+<style>
+  .find { display: flex; align-items: center; gap: 10px; width: min(560px, 100%); height: 58px; padding: 0 18px; margin-top: 6px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1.5px var(--line-2), 0 18px 36px -28px rgba(43, 14, 102, .5); color: var(--ink-3); }
+  .find:focus-within { box-shadow: 0 0 0 2px var(--am), 0 18px 36px -28px rgba(43, 14, 102, .5); }
+  .find input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); background: transparent; }
+  .jump { position: sticky; top: 68px; z-index: 20; display: flex; gap: 8px; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding: 12px var(--gutter); background: #fff; box-shadow: 0 1px 0 var(--line); scrollbar-width: none; overscroll-behavior-x: contain; }
+  .jump::-webkit-scrollbar { display: none; }
+  .jump a { flex: none; padding: 9px 14px; border-radius: 12px; font-size: 14px; font-weight: 800; color: var(--am-ink); background: var(--am-50); box-shadow: inset 0 0 0 1px var(--am-200); transition: background-color .2s, color .2s; }
+  .jump a:hover { background: var(--am-100); }
+  .jump a.on { color: #fff; background: var(--splash); box-shadow: none; }
+  .cats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 0 clamp(36px, 5vw, 64px); }
+  /* A swipe row must never widen its card: grid items default to their content's width. */
+  .cat, .occ { min-width: 0; }
+  .cat { scroll-margin-top: 140px; }
+  .cat { padding: clamp(18px, 2.4vw, 28px); border-radius: var(--r-lg); background: #fff; box-shadow: var(--lift); }
+  .cat-h { display: flex; align-items: center; gap: 16px; }
+  .cat-h img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 0 5px var(--tone), 0 12px 22px -14px rgba(43, 14, 102, .6); flex: none; }
+  .cat-h small { display: block; margin-top: 2px; color: var(--ink-2); font-size: 14.5px; font-weight: 600; }
+  .cat-h :global(.cat-go) { margin-left: auto; color: var(--am); flex: none; transition: translate .3s var(--spring); }
+  .cat-h:hover :global(.cat-go) { translate: 5px 0; }
+  .occ { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+  .occ a { display: inline-block; padding: 8px 13px; border-radius: 11px; background: var(--tone); font-size: 14px; font-weight: 700; color: #2E1A4F; transition: box-shadow .2s; }
+  .occ a:hover { box-shadow: inset 0 0 0 1.5px rgba(46, 26, 79, .25); }
+  @media (max-width: 720px) {
+    .cat { padding: 16px; border-radius: 22px; }
+    .cat-h { gap: 12px; }
+    .cat-h img { width: 56px; height: 56px; box-shadow: 0 0 0 4px var(--tone), 0 10px 18px -12px rgba(43, 14, 102, .6); }
+    .cat-h .h3 { font-size: 19px; line-height: 1.2; }
+    .cat-h small { font-size: 13px; line-height: 1.4; }
+    .occ { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: max-content; gap: 7px; overflow-x: auto; scroll-snap-type: x proximity; margin: 14px -16px 0; padding: 0 16px 4px; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+    .occ::-webkit-scrollbar { display: none; }
+    .occ li { scroll-snap-align: start; }
+    .occ a { padding: 8px 12px; font-size: 13.5px; white-space: nowrap; }
+  }
+  .none { padding: 32px; text-align: center; font-weight: 700; color: var(--ink-2); }
+  @media (max-width: 560px) { .cat-h img { width: 64px; height: 64px; } }
+</style>
+<script>
+  /* The jump bar follows the reader: the section on screen lights its chip, and the chip scrolls into view. */
+  const jump = document.querySelector<HTMLElement>('[data-jump]')
+  if (jump) {
+    const links = [...jump.querySelectorAll<HTMLAnchorElement>('a')]
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return
+      links.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id))
+      const a = links.find(x => x.hash === '#' + e.target.id)
+      if (a) jump.scrollTo({ left: a.offsetLeft - jump.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' })
+    }), { rootMargin: '-40% 0px -55% 0px' })
+    document.querySelectorAll<HTMLElement>('.cat[id]').forEach(s => io.observe(s))
+  }
+
+
+  const input = document.querySelector<HTMLInputElement>('[data-find]')
+  const out = document.querySelector<HTMLElement>('[data-find-n]')
+  const none = document.querySelector<HTMLElement>('[data-none]')
+  const cats = [...document.querySelectorAll<HTMLElement>('[data-cat]')]
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase()
+    let total = 0
+    cats.forEach(c => {
+      let n = 0
+      c.querySelectorAll<HTMLElement>('[data-name]').forEach(li => { const hit = !q || li.dataset.name!.includes(q); li.hidden = !hit; if (hit) n++ })
+      c.hidden = n === 0
+      total += n
+    })
+    if (none) none.hidden = total > 0
+    if (out) out.textContent = q ? `${total} occasion${total === 1 ? '' : 's'} match “${input.value.trim()}”` : ''
+  })
+</script>

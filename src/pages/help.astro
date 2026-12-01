@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro'
+import PageHero from '../components/PageHero.astro'
+import Icon from '../components/Icon.astro'
+import { HOST_FAQ, PARTNER_FAQ, CONTACT } from '../data/site'
+import { LEGAL_LINKS, app } from '../lib/data'
+const g = app.grievance
+const faq = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [...HOST_FAQ, ...PARTNER_FAQ].map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }]
+---
+<Base title="Help & contact" description="Help with Sambramo: how booking, payments, cancellations and refunds work, how to reach support, and how to raise a grievance." jsonld={faq}>
+  <PageHero eyebrow="Help & contact" title="We are here." mark="In the app, and here." art="svc-guest_services"
+    lede="For anything about a booking, the fastest way is in the app: My Bookings → the booking → Help. It opens with the booking already attached, so nobody has to ask you for details twice." />
+
+  <section class="section-tight" aria-labelledby="ct-title">
+    <div class="wrap">
+      <h2 id="ct-title" class="sr">Contact</h2>
+      <div class="ct">
+        <a class="card card-lift c" href={`mailto:${CONTACT.help}`}><span class="disc"><Icon name="Mail" /></span><b>Write to us</b><span>{CONTACT.help}</span><small>Bookings, payments, your account</small></a>
+        <a class="card card-lift c" href={`mailto:${CONTACT.grievance}`}><span class="disc"><Icon name="Scale" /></span><b>Raise a grievance</b><span>{CONTACT.grievance}</span><small>Acknowledged within {g.acknowledgeWithinHours} hours, resolved within {g.resolveWithinDays} days</small></a>
+        <div class="card c"><span class="disc"><Icon name="Smartphone" /></span><b>In the app</b><span>My Bookings → Help</span><small>A no-show must be reported within 2 hours of the start time; anything else within 24 hours of the event ending</small></div>
+      </div>
+      <p class="note small muted"><Icon name="Info" size={15} />{g.officerName ? `Grievance Officer: ${g.officerName}.` : 'A named Grievance Officer will be published here before Sambramo takes public bookings, as the Consumer Protection (E-Commerce) Rules 2020 require.'}</p>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="fq-title">
+    <div class="wrap two">
+      <div>
+        <h2 id="fq-title" class="h3">For hosts</h2>
+        <div class="faqs">{HOST_FAQ.map(f => <details class="fold"><summary>{f.q}<Icon name="ChevronDown" class="chev" /></summary><div class="fold-body prose"><p>{f.a}</p></div></details>)}</div>
+      </div>
+      <div>
+        <h2 class="h3">For partners</h2>
+        <div class="faqs">{PARTNER_FAQ.map(f => <details class="fold"><summary>{f.q}<Icon name="ChevronDown" class="chev" /></summary><div class="fold-body prose"><p>{f.a}</p></div></details>)}</div>
+        <h2 class="h3 pol-h">Policies</h2>
+        <ul class="pol">{LEGAL_LINKS.map(l => <li><a href={l.href}><Icon name="FileText" size={18} />{l.label}<Icon name="ChevronRight" size={18} /></a></li>)}</ul>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .ct { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .c { display: grid; gap: 4px; align-content: start; padding: 24px; }
+  .c .disc { background: var(--am-50); color: var(--am); margin-bottom: 10px; }
+  .c b { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; } .c > span:not(.disc) { font-weight: 800; color: var(--am); word-break: break-word; } .c small { font-size: 13.5px; color: var(--ink-2); }
+  .note { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); align-items: start; }
+  .faqs { margin-top: 16px; }
+  .pol-h { margin-top: 36px; }
+  .pol { display: grid; gap: 8px; margin-top: 14px; }
+  .pol a { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 14px; box-shadow: var(--hair); font-weight: 800; }
+  .pol a :global(svg:last-child) { margin-left: auto; color: var(--ink-3); }
+  .pol a:hover { box-shadow: 0 0 0 1.5px var(--am-200); color: var(--am-ink); }
+  @media (max-width: 860px) { .ct, .two { grid-template-columns: minmax(0, 1fr); } }
+</style>

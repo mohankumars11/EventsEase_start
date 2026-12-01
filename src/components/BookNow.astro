@@ -1,0 +1,34 @@
+---
+/**
+ * The hook. "Book now" for hosts, "Join as a master" for partners — and
+ * one tap later the visitor is at the download:
+ *
+ *   Android → the direct APK if PUBLIC_APK_* is set, else Google Play
+ *   iPhone  → the App Store, once the iOS app exists
+ *   laptop  → the app chooser, open at this app: badges + a QR code
+ *
+ * Booking itself happens in the app (that is where the masters, the chat,
+ * the payment and the protection are), so "Book now" always leads there.
+ * The href is the smart link (/app, /partner-app), so it works with no
+ * script at all. check-site.mjs fails any "Book now" that leads elsewhere.
+ */
+import Icon from './Icon.astro'
+import { STORE } from '../data/site'
+interface Props { who?: 'customer' | 'partner'; tone?: 'white' | 'primary' | 'soft' | 'glass'; size?: 'md' | 'lg'; label?: string; note?: string | false; class?: string }
+const { who = 'customer', tone = 'primary', size = 'lg', label, note, class: cls = '' } = Astro.props
+const text = label ?? (who === 'customer' ? 'Book now' : 'Join as a master')
+const sub = note === false ? null : note ?? (who === 'customer' ? 'Free to request · pay only after a master accepts' : 'No joining fee · requests, not leads')
+---
+<span class:list={['book', cls]}>
+  <a href={STORE[who].smart} class:list={['btn', `btn-${tone}`, size === 'lg' ? 'btn-lg' : '', 'book-btn']} data-get={who} data-book={who}>
+    <Icon name={who === 'customer' ? 'CalendarCheck2' : 'Store'} />{text}<Icon name="ArrowRight" class="book-go" />
+  </a>
+  {sub && <small class="book-sub">{sub}</small>}
+</span>
+<style>
+  .book { display: inline-grid; gap: 8px; justify-items: start; }
+  .book-btn { gap: 10px; }
+  .book-btn :global(.book-go) { transition: translate .35s var(--spring); }
+  .book-btn:hover :global(.book-go) { translate: 4px 0; }
+  .book-sub { font-size: 12.5px; font-weight: 700; opacity: .8; padding-left: 4px; }
+</style>
